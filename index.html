@@ -531,7 +531,7 @@
             <form onsubmit="saveApplication(event)" class="p-4 sm:p-5 overflow-y-auto space-y-3.5">
                 <input type="hidden" id="editAppId" value="">
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">সেবার ক্যাটাগরি *</label>
                         <select id="appCategory" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-bdgreen-600/30">
@@ -539,6 +539,12 @@
                             <option value="মৃত্যু নিবন্ধন">মৃত্যু নিবন্ধন</option>
                             <option value="শিশুকার্ড">শিশুকার্ড</option>
                             <option value="মাতৃকালীন আবেদন">মাতৃকালীন আবেদন</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">ফোল্ডার / সাব-ফোল্ডার</label>
+                        <select id="appFolderId" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-bdgreen-600/30">
+                            <option value="">ক্যাটাগরির ডিফল্ট ফোল্ডার</option>
                         </select>
                     </div>
                     <div>
@@ -1297,6 +1303,7 @@
 
             var activeView = 'public'; // 'public' | 'admin'
             var activeFolderId = 'all';
+            var activeCategoryFolderId = '';
             var activeCategory = 'all';
             var activePaymentFilter = 'all';
             var siteConfig = JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG));
@@ -1408,7 +1415,9 @@
                     base.settings = Object.assign({}, base.settings, raw.settings, { allowSubAdmins: true });
                 }
                 if (raw.folders !== undefined) {
-                    base.folders = toSafeArray(raw.folders).filter(function (f) { return f && typeof f === 'object' && f.id && f.label; });
+                    base.folders = toSafeArray(raw.folders).filter(function (f) { return f && typeof f === 'object' && f.id && f.label; }).map(function (f) {
+                        return Object.assign({}, f, { parentId: f.parentId ? String(f.parentId) : '' });
+                    });
                 }
                 if (raw.categories !== undefined) {
                     var cats = toSafeArray(raw.categories).filter(function (c) { return c && typeof c === 'object' && c.key; });
@@ -1447,12 +1456,98 @@
                 return c ? (c.label || c.key) : (key || '');
             }
 
-            function getFolderCatKeysMap(folderId) {
+            function getFolderObj(folderId) {
+                return (siteConfig.folders || []).find(function (f) { return f.id === folderId; }) || null;
+            }
+
+            function getFolderDepth(folderId, guard) {
+                var seen = guard || {};
+                var f = getFolderObj(folderId);
+                if (!f || !f.parentId || seen[f.id]) return 0;
+                seen[f.id] = true;
+                return 1 + getFolderDepth(f.parentId, seen);
+            }
+
+            function isDescendantFolder(candidateParentId, folderId) {
+                if (!candidateParentId || !folderId) return false;
+                if (candidateParentId === folderId) return true;
+                var cur = getFolderObj(candidateParentId);
+                var steps = 0;
+                while (cur && cur.parentId && steps < 50) {
+                    if (cur.parentId === folderId) return true;
+                    cur = getFolderObj(cur.parentId);
+                    steps++;
+                }
+                return false;
+            }
+
+            function getDescendantFolderIds(folderId, includeSelf) {
+                var ids = [];
+                if (includeSelf && folderId) ids.push(folderId);
+                (siteConfig.folders || []).forEach(function (f) {
+                    if (f.parentId === folderId && ids.indexOf(f.id) === -1) {
+                        ids.push(f.id);
+                        var sub = getDescendantFolderIds(f.id, false);
+                        sub.forEach(function (sid) {
+                            if (ids.indexOf(sid) === -1) ids.push(sid);
+                        });
+                    }
+                });
+                return ids;
+            }
+
+            function getFolderBreadcrumb(folderId) {
+                var chain = [];
+                var cur = getFolderObj(folderId);
+                var steps = 0;
+                while (cur && steps < 30) {
+                    chain.unshift(cur);
+                    cur = cur.parentId ? getFolderObj(cur.parentId) : null;
+                    steps++;
+                }
+                return chain;
+            }
+
+            function getFolderPathLabel(folderId) {
+                var chain = getFolderBreadcrumb(folderId);
+                if (chain.length === 0) return '';
+                return chain.map(function (f) { return f.label; }).join(' / ');
+            }
+
+            function getFolderCatKeysMap(folderId, includeSubfolders) {
                 var map = {};
+                var folderSet = {};
+                if (includeSubfolders !== false) {
+                    getDescendantFolderIds(folderId, true).forEach(function (id) { folderSet[id] = true; });
+                } else if (folderId) {
+                    folderSet[folderId] = true;
+                }
                 siteConfig.categories.forEach(function (c) {
-                    if (c.folderId === folderId) map[c.key] = true;
+                    if (c.folderId && folderSet[c.folderId]) map[c.key] = true;
                 });
                 return map;
+            }
+
+            function getCategoryFolderIdsForApp(app) {
+                var ids = [];
+                if (!app) return ids;
+                if (app.folderId && getFolderObj(app.folderId)) ids.push(app.folderId);
+                var catObj = getCategoryObj(app.category);
+                if (catObj && catObj.folderId && ids.indexOf(catObj.folderId) === -1) {
+                    ids.push(catObj.folderId);
+                }
+                return ids;
+            }
+
+            function appMatchesFolderTree(app, folderId) {
+                if (!folderId || folderId === 'all') return true;
+                var allowedFolders = {};
+                getDescendantFolderIds(folderId, true).forEach(function (id) { allowedFolders[id] = true; });
+                var fids = getCategoryFolderIdsForApp(app);
+                for (var i = 0; i < fids.length; i++) {
+                    if (allowedFolders[fids[i]]) return true;
+                }
+                return false;
             }
 
             function formatCustomFieldDisplay(field, val) {
@@ -2733,8 +2828,9 @@
                 if (activeFolderId !== 'all' && !visFolders.some(function (f) { return f.id === activeFolderId; })) {
                     activeFolderId = 'all';
                 }
-                var folderAllowed = activeFolderId === 'all' ? null : getFolderCatKeysMap(activeFolderId);
-                var statApps = folderAllowed ? allApps.filter(function (a) { return !!folderAllowed[a.category]; }) : allApps;
+                var statApps = activeFolderId === 'all'
+                    ? allApps
+                    : allApps.filter(function (a) { return appMatchesFolderTree(a, activeFolderId); });
 
                 var total = statApps.length;
                 var delivered = 0, pending = 0, totalPaid = 0, totalDue = 0;
@@ -2764,7 +2860,7 @@
                     }
                 }
 
-                // Dynamic Folder Bar (safe event delegation)
+                // Dynamic Folder Bar + Breadcrumb (safe event delegation)
                 var folderBar = byId('scFolderBar');
                 if (folderBar) {
                     if (!folderBar.dataset.bound) {
@@ -2776,21 +2872,39 @@
                             window.setFolderFilter(targetFid);
                         });
                     }
-                    if (visFolders.length > 0 || canManageSiteControl()) {
+                    var barFolders = activeFolderId === 'all'
+                        ? visFolders.filter(function (f) { return !f.parentId || !getFolderObj(f.parentId); })
+                        : visFolders.filter(function (f) { return f.parentId === activeFolderId; });
+
+                    if (visFolders.length > 0 || activeFolderId !== 'all' || canManageSiteControl()) {
                         var fHtml = '';
+                        if (activeFolderId !== 'all') {
+                            var chain = getFolderBreadcrumb(activeFolderId);
+                            var parentId = (chain.length > 1) ? chain[chain.length - 2].id : 'all';
+                            fHtml += '<div class="w-full flex flex-wrap items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700">' +
+                                '<button type="button" data-sc-folder="' + escapeHtml(parentId) + '" class="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 inline-flex items-center gap-1"><i class="fa-solid fa-arrow-left"></i><span>উপরে</span></button>' +
+                                '<button type="button" data-sc-folder="all" class="hover:text-bdgreen-700 underline">মূল পাতা</button>' +
+                                chain.map(function (node) {
+                                    return '<span class="text-slate-400">/</span>' +
+                                        '<button type="button" data-sc-folder="' + escapeHtml(node.id) + '" class="' + (node.id === activeFolderId ? 'text-bdgreen-800' : 'hover:text-bdgreen-700 underline') + '">' + escapeHtml(node.label) + '</button>';
+                                }).join('') +
+                                '</div>';
+                        }
+
                         if (visFolders.length > 0) {
                             fHtml += '<button type="button" data-sc-folder="all" class="px-3 py-1.5 rounded-xl text-xs font-bold border inline-flex items-center gap-1.5 transition-all ' +
                                 (activeFolderId === 'all' ? 'bg-slate-800 text-white border-slate-800 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50') + '">' +
                                 '<i class="fa-solid fa-layer-group"></i><span>সব ফোল্ডার</span>' +
                                 '<span class="px-1.5 rounded-full text-[10px] ' + (activeFolderId === 'all' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700') + '">' + toBnDigits(allApps.length) + '</span></button>';
 
-                            visFolders.forEach(function (f) {
-                                var fMap = getFolderCatKeysMap(f.id);
-                                var cnt = allApps.filter(function (a) { return !!fMap[a.category]; }).length;
+                            barFolders.forEach(function (f) {
+                                var cnt = allApps.filter(function (a) { return appMatchesFolderTree(a, f.id); }).length;
+                                var subCnt = visFolders.filter(function (sf) { return sf.parentId === f.id; }).length;
                                 var act = activeFolderId === f.id;
                                 fHtml += '<button type="button" data-sc-folder="' + escapeHtml(f.id) + '" class="px-3 py-1.5 rounded-xl text-xs font-bold border inline-flex items-center gap-1.5 transition-all ' +
                                     (act ? 'bg-bdgreen-700 text-white border-bdgreen-700 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50') + '">' +
                                     '<i class="fa-solid ' + escapeHtml(f.icon || 'fa-folder') + '"></i><span>' + escapeHtml(f.label) + '</span>' +
+                                    (subCnt > 0 ? '<span class="text-[10px] opacity-75">(' + toBnDigits(subCnt) + ' সাব)</span>' : '') +
                                     '<span class="px-1.5 rounded-full text-[10px] ' + (act ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700') + '">' + toBnDigits(cnt) + '</span></button>';
                             });
                         }
@@ -2806,12 +2920,17 @@
                     }
                 }
 
-                // Dynamic Category Grid (safe event delegation — works even with quotes/special chars)
+                // Dynamic Category + Subfolder Cards Grid (safe event delegation)
                 var grid = byId('categoryCardGrid');
                 if (grid) {
                     if (!grid.dataset.bound) {
                         grid.dataset.bound = '1';
                         grid.addEventListener('click', function (e) {
+                            var subBtn = e.target.closest('button[data-sc-subfold]');
+                            if (subBtn) {
+                                window.setFolderFilter(subBtn.getAttribute('data-sc-subfold'));
+                                return;
+                            }
                             var btn = e.target.closest('button[data-sc-cat]');
                             if (!btn) return;
                             window.setCategoryFilter(btn.getAttribute('data-sc-cat'));
@@ -2819,9 +2938,16 @@
                     }
                     var visCats = (siteConfig.categories || []).filter(function (c) {
                         if (c.visible === false) return false;
-                        if (activeFolderId !== 'all' && c.folderId !== activeFolderId) return false;
+                        if (activeFolderId !== 'all') {
+                            var fMapCat = getFolderCatKeysMap(activeFolderId, true);
+                            return !!fMapCat[c.key];
+                        }
                         return true;
                     });
+                    var directSubfolders = activeFolderId === 'all'
+                        ? []
+                        : visFolders.filter(function (f) { return f.parentId === activeFolderId; });
+
                     var cardsHtml = '<button type="button" data-sc-cat="all" class="col-span-2 sm:col-span-1 flex items-center justify-between gap-2 p-3 rounded-2xl border text-left transition-all ' +
                         (activeCategory === 'all' ? 'ring-2 ring-bdgreen-700 bg-emerald-50/70 border-bdgreen-600' : 'bg-white border-slate-200/80 hover:border-slate-300') + '">' +
                         '<div class="flex items-center gap-2.5 min-w-0">' +
@@ -2830,6 +2956,19 @@
                         '</div>' +
                         '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 shrink-0">' + toBnDigits(total) + '</span>' +
                     '</button>';
+
+                    directSubfolders.forEach(function (sf) {
+                        var sClr = getScColor(sf.color);
+                        var sCnt = allApps.filter(function (a) { return appMatchesFolderTree(a, sf.id); }).length;
+                        cardsHtml += '<button type="button" data-sc-subfold="' + escapeHtml(sf.id) + '" class="flex items-center justify-between gap-2 p-3 rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50/40 hover:bg-amber-50 text-left transition-all">' +
+                            '<div class="flex items-center gap-2.5 min-w-0">' +
+                                '<span class="w-9 h-9 rounded-xl flex items-center justify-center text-sm shrink-0 ' + sClr.badge + '"><i class="fa-solid ' + escapeHtml(sf.icon || 'fa-folder-open') + '"></i></span>' +
+                                '<div class="min-w-0"><span class="text-xs sm:text-sm font-bold text-slate-800 leading-tight truncate block">' + escapeHtml(sf.label) + '</span>' +
+                                '<span class="text-[10px] font-bold text-amber-700 block">সাব-ফোল্ডার →</span></div>' +
+                            '</div>' +
+                            '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-white text-slate-700 border border-amber-200 shrink-0">' + toBnDigits(sCnt) + '</span>' +
+                        '</button>';
+                    });
 
                     visCats.forEach(function (cat) {
                         var clr = getScColor(cat.color);
@@ -2860,7 +2999,7 @@
             window.setFolderFilter = function (fid) {
                 activeFolderId = fid || 'all';
                 if (activeFolderId !== 'all' && activeCategory !== 'all') {
-                    var allowed = getFolderCatKeysMap(activeFolderId);
+                    var allowed = getFolderCatKeysMap(activeFolderId, true);
                     if (!allowed[activeCategory]) activeCategory = 'all';
                 }
                 renderDashboard();
@@ -2883,9 +3022,8 @@
                 var q = toEnDigits(rawQuery).trim().toLowerCase();
                 var allApps = getApplicationsArray();
 
-                var folderAllowedMap = (activeFolderId !== 'all' && activeCategory === 'all') ? getFolderCatKeysMap(activeFolderId) : null;
                 var filtered = allApps.filter(function (a) {
-                    if (folderAllowedMap && !folderAllowedMap[a.category]) return false;
+                    if (activeFolderId !== 'all' && activeCategory === 'all' && !appMatchesFolderTree(a, activeFolderId)) return false;
                     if (activeCategory !== 'all' && a.category !== activeCategory) return false;
                     var fee = Number(a.fee) || 0;
                     var paid = Number(a.paid) || 0;
@@ -2976,6 +3114,7 @@
                             '<div class="min-w-0">' +
                                 '<div class="flex flex-wrap items-center gap-1.5 mb-1">' +
                                     '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-bdgreen-700 border border-emerald-200">' + escapeHtml(getCategoryLabel(a.category)) + '</span>' +
+                                    (a.folderId && getFolderObj(a.folderId) ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200"><i class="fa-solid fa-folder-open mr-1"></i>' + escapeHtml(getFolderPathLabel(a.folderId)) + '</span>' : '') +
                                     '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ' + statusBadge + '">' + escapeHtml(a.status) + '</span>' +
                                 '</div>' +
                                 '<h3 class="text-base font-bold text-slate-800">' + escapeHtml(a.name) + '</h3>' +
@@ -3043,6 +3182,18 @@
 
             function populateAppFormSelects(editingApp) {
                 var catSel = byId('appCategory');
+                var fldSel = byId('appFolderId');
+                if (fldSel) {
+                    var keepFld = editingApp ? (editingApp.folderId || '') : '';
+                    var fOpts = '<option value="">ক্যাটাগরির ডিফল্ট ফোল্ডার</option>';
+                    (siteConfig.folders || []).forEach(function (f) {
+                        var depth = getFolderDepth(f.id);
+                        var prefix = depth > 0 ? (new Array(depth + 1).join('— ')) : '';
+                        fOpts += '<option value="' + escapeHtml(f.id) + '">' + escapeHtml(prefix + f.label) + '</option>';
+                    });
+                    fldSel.innerHTML = fOpts;
+                    fldSel.value = keepFld;
+                }
                 if (catSel) {
                     var keepCat = editingApp ? editingApp.category : '';
                     var html = '';
@@ -3198,6 +3349,7 @@
                     byId('appModalTitle').textContent = 'আবেদন তথ্য এডিট করুন';
                     byId('editAppId').value = app.id;
                     byId('appCategory').value = app.category || 'জন্মনিবন্ধন';
+                    if (byId('appFolderId')) byId('appFolderId').value = app.folderId || '';
                     byId('appNo').value = app.appNo || '';
                     byId('appName').value = app.name || '';
                     byId('appFather').value = app.father || '';
@@ -3234,6 +3386,7 @@
                         }
                         catSelectEl.value = defaultCat || catSelectEl.options[0].value;
                     }
+                    if (byId('appFolderId')) byId('appFolderId').value = (activeFolderId !== 'all') ? activeFolderId : '';
                     byId('appNo').value = '';
                     byId('appName').value = '';
                     byId('appFather').value = '';
@@ -3309,9 +3462,11 @@
                 }
                 var collectedCustomFields = collectAppFormCustomFields(existingApp ? existingApp.customFields : {});
 
+                var chosenFolderId = byId('appFolderId') ? (byId('appFolderId').value || '') : '';
                 var fields = {
                     id: id,
                     category: byId('appCategory').value,
+                    folderId: chosenFolderId,
                     appNo: appNo,
                     name: name,
                     father: byId('appFather').value.trim(),
@@ -4876,10 +5031,13 @@
                 }).join('');
             }
 
-            function buildScFolderOptions(selected, includeNone) {
-                var h = includeNone ? '<option value="">ফোল্ডার ছাড়া</option>' : '';
+            function buildScFolderOptions(selected, includeNone, excludeId) {
+                var h = includeNone ? '<option value="">মূল ফোল্ডার (কোনো প্যারেন্ট নেই)</option>' : '';
                 siteConfig.folders.forEach(function (f) {
-                    h += '<option value="' + escapeHtml(f.id) + '" ' + (f.id === selected ? 'selected' : '') + '>' + escapeHtml(f.label) + '</option>';
+                    if (excludeId && isDescendantFolder(f.id, excludeId)) return;
+                    var depth = getFolderDepth(f.id);
+                    var prefix = depth > 0 ? (new Array(depth + 1).join('— ')) : '';
+                    h += '<option value="' + escapeHtml(f.id) + '" ' + (f.id === selected ? 'selected' : '') + '>' + escapeHtml(prefix + f.label) + '</option>';
                 });
                 return h;
             }
@@ -4957,18 +5115,21 @@
                 else renderScSiteTab(body);
             }
 
-            // ---- TAB 1: FOLDERS ----
+            // ---- TAB 1: FOLDERS & SUBFOLDERS (NESTED TREE + MOVE) ----
             function renderScFoldersTab(body) {
                 var ef = scEdit.folderId ? siteConfig.folders.find(function (f) { return f.id === scEdit.folderId; }) : null;
+                var defaultParent = ef ? (ef.parentId || '') : (activeFolderId !== 'all' ? activeFolderId : '');
                 body.innerHTML =
                     '<form id="scFolderForm" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">' +
                         '<div class="flex items-center justify-between">' +
-                            '<h4 class="text-sm font-bold text-slate-800">' + (ef ? 'ফোল্ডার এডিট করুন' : 'নতুন ফোল্ডার তৈরি করুন') + '</h4>' +
+                            '<h4 class="text-sm font-bold text-slate-800">' + (ef ? 'ফোল্ডার / সাব-ফোল্ডার এডিট করুন' : 'নতুন ফোল্ডার বা সাব-ফোল্ডার তৈরি করুন') + '</h4>' +
                             (ef ? '<button type="button" id="scFldCancel" class="text-xs font-bold text-rose-600 hover:underline">বাতিল</button>' : '') +
                         '</div>' +
                         '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">' +
-                            '<div class="sm:col-span-3"><label class="block text-xs font-bold text-slate-700 mb-1">ফোল্ডারের নাম *</label>' +
-                            '<input id="scFldLabel" required value="' + escapeHtml(ef ? ef.label : '') + '" placeholder="যেমন: ভাতা ও সামাজিক সেবা" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm"></div>' +
+                            '<div class="sm:col-span-2"><label class="block text-xs font-bold text-slate-700 mb-1">ফোল্ডারের নাম *</label>' +
+                            '<input id="scFldLabel" required value="' + escapeHtml(ef ? ef.label : '') + '" placeholder="যেমন: গ্রাম পুলিশ / মহসিন ভাই / সচিব" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm"></div>' +
+                            '<div><label class="block text-xs font-bold text-slate-700 mb-1">কোন ফোল্ডারের ভেতরে রাখবেন?</label>' +
+                            '<select id="scFldParent" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs">' + buildScFolderOptions(defaultParent, true, ef ? ef.id : '') + '</select></div>' +
                             '<div><label class="block text-xs font-bold text-slate-700 mb-1">আইকন</label><select id="scFldIcon" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs">' + buildScIconOptions(ef ? ef.icon : 'fa-folder-open') + '</select></div>' +
                             '<div><label class="block text-xs font-bold text-slate-700 mb-1">রঙ</label><select id="scFldColor" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs">' + buildScColorOptions(ef ? ef.color : 'emerald') + '</select></div>' +
                             '<div class="flex items-end"><label class="flex items-center gap-2 text-xs font-bold text-slate-700 pb-2 cursor-pointer"><input type="checkbox" id="scFldVis" ' + (!ef || ef.visible !== false ? 'checked' : '') + ' class="w-4 h-4 accent-bdgreen-700">ড্যাশবোর্ডে দেখাবে</label></div>' +
@@ -4976,23 +5137,36 @@
                         '<button type="submit" class="w-full py-2.5 rounded-xl bg-bdgreen-700 hover:bg-bdgreen-800 text-white font-bold text-xs sm:text-sm shadow-sm">' + (ef ? 'ফোল্ডার আপডেট করুন' : 'ফোল্ডার যোগ করুন') + '</button>' +
                     '</form>' +
                     '<div class="space-y-2">' +
-                        '<h4 class="text-sm font-bold text-slate-800">তৈরি করা ফোল্ডার তালিকা (' + toBnDigits(siteConfig.folders.length) + ')</h4>' +
+                        '<h4 class="text-sm font-bold text-slate-800">ফোল্ডার ও সাব-ফোল্ডার ট্রি (' + toBnDigits(siteConfig.folders.length) + ')</h4>' +
                         (siteConfig.folders.length === 0 ? '<p class="text-xs text-slate-400 text-center py-4">কোনো ফোল্ডার নেই।</p>' :
                         siteConfig.folders.map(function (f, i) {
                             var clr = getScColor(f.color);
+                            var depth = getFolderDepth(f.id);
                             var catCnt = siteConfig.categories.filter(function (c) { return c.folderId === f.id; }).length;
-                            return '<div class="flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-white">' +
-                                '<div class="flex items-center gap-2.5 min-w-0">' +
-                                    '<span class="w-9 h-9 rounded-xl flex items-center justify-center text-sm shrink-0 ' + clr.badge + '"><i class="fa-solid ' + escapeHtml(f.icon || 'fa-folder') + '"></i></span>' +
-                                    '<div class="min-w-0"><p class="text-sm font-bold text-slate-800 truncate">' + escapeHtml(f.label) + (f.visible === false ? ' <span class="text-[10px] text-rose-500">(লুকানো)</span>' : '') + '</p>' +
-                                    '<p class="text-[11px] text-slate-500">' + toBnDigits(catCnt) + 'টি ক্যাটাগরি যুক্ত</p></div>' +
+                            var subCnt = siteConfig.folders.filter(function (sf) { return sf.parentId === f.id; }).length;
+                            var parentObj = f.parentId ? getFolderObj(f.parentId) : null;
+                            return '<div class="p-3 rounded-xl border border-slate-200 bg-white space-y-2" style="margin-left:' + Math.min(depth * 14, 42) + 'px;">' +
+                                '<div class="flex items-center justify-between gap-2">' +
+                                    '<div class="flex items-center gap-2.5 min-w-0">' +
+                                        '<span class="w-9 h-9 rounded-xl flex items-center justify-center text-sm shrink-0 ' + clr.badge + '"><i class="fa-solid ' + escapeHtml(f.icon || 'fa-folder') + '"></i></span>' +
+                                        '<div class="min-w-0"><p class="text-sm font-bold text-slate-800 truncate">' + (depth > 0 ? '<span class="text-amber-600 mr-1">↳</span>' : '') + escapeHtml(f.label) + (f.visible === false ? ' <span class="text-[10px] text-rose-500">(লুকানো)</span>' : '') + '</p>' +
+                                        '<p class="text-[11px] text-slate-500 truncate">' + (parentObj ? 'ভেতরে: ' + escapeHtml(parentObj.label) + ' • ' : 'মূল ফোল্ডার • ') + toBnDigits(subCnt) + ' সাব-ফোল্ডার • ' + toBnDigits(catCnt) + ' ক্যাটাগরি</p></div>' +
+                                    '</div>' +
+                                    '<div class="flex items-center gap-1 shrink-0">' +
+                                        '<button type="button" data-fld-addsub="' + escapeHtml(f.id) + '" class="w-7 h-7 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs" title="সাব-ফোল্ডার যোগ করুন"><i class="fa-solid fa-folder-plus"></i></button>' +
+                                        '<button type="button" data-fld-mv="-1" data-idx="' + i + '" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs" title="উপরে নিন"><i class="fa-solid fa-arrow-up"></i></button>' +
+                                        '<button type="button" data-fld-mv="1" data-idx="' + i + '" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs" title="নিচে নিন"><i class="fa-solid fa-arrow-down"></i></button>' +
+                                        '<button type="button" data-fld-edit="' + escapeHtml(f.id) + '" class="w-7 h-7 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs" title="এডিট"><i class="fa-solid fa-pen"></i></button>' +
+                                        '<button type="button" data-fld-del="' + escapeHtml(f.id) + '" class="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs" title="ডিলিট"><i class="fa-solid fa-trash"></i></button>' +
+                                    '</div>' +
                                 '</div>' +
-                                '<div class="flex items-center gap-1 shrink-0">' +
-                                    '<button type="button" data-fld-mv="-1" data-idx="' + i + '" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs" title="উপরে নিন"><i class="fa-solid fa-arrow-up"></i></button>' +
-                                    '<button type="button" data-fld-mv="1" data-idx="' + i + '" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs" title="নিচে নিন"><i class="fa-solid fa-arrow-down"></i></button>' +
-                                    '<button type="button" data-fld-edit="' + escapeHtml(f.id) + '" class="w-7 h-7 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs" title="এডিট"><i class="fa-solid fa-pen"></i></button>' +
-                                    '<button type="button" data-fld-del="' + escapeHtml(f.id) + '" class="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs" title="ডিলিট"><i class="fa-solid fa-trash"></i></button>' +
-                                '</div></div>';
+                                '<div class="flex items-center gap-2 text-[11px]">' +
+                                    '<span class="text-slate-500 shrink-0">মুভ করুন:</span>' +
+                                    '<select data-fld-move-parent="' + escapeHtml(f.id) + '" class="flex-1 px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs text-slate-700">' +
+                                        buildScFolderOptions(f.parentId || '', true, f.id) +
+                                    '</select>' +
+                                '</div>' +
+                            '</div>';
                         }).join('')) +
                     '</div>';
 
@@ -5001,9 +5175,16 @@
                     e.preventDefault();
                     var lbl = byId('scFldLabel').value.trim();
                     if (!lbl) return;
+                    var parentId = byId('scFldParent') ? (byId('scFldParent').value || '') : '';
+                    var fid = ef ? ef.id : makeScId('fld');
+                    if (parentId && isDescendantFolder(parentId, fid)) {
+                        showToast('কোনো ফোল্ডারকে নিজের ভেতরে বা নিজের সাব-ফোল্ডারের ভেতরে মুভ করা যাবে না!', 'error');
+                        return;
+                    }
                     var data = {
-                        id: ef ? ef.id : makeScId('fld'),
+                        id: fid,
                         label: lbl,
+                        parentId: parentId,
                         icon: byId('scFldIcon').value,
                         color: byId('scFldColor').value,
                         visible: byId('scFldVis').checked
@@ -5017,6 +5198,33 @@
                     scEdit.folderId = null;
                     persistSiteConfig(ef ? 'ফোল্ডার আপডেট হয়েছে' : 'নতুন ফোল্ডার যোগ হয়েছে');
                 };
+                body.querySelectorAll('[data-fld-addsub]').forEach(function (b) {
+                    b.onclick = function () {
+                        var pid = b.dataset.fldAddsub;
+                        scEdit.folderId = null;
+                        activeFolderId = pid;
+                        renderScFoldersTab(body);
+                        scrollScTop();
+                        var inp = byId('scFldLabel');
+                        if (inp) { inp.focus(); inp.placeholder = 'সাব-ফোল্ডারের নাম (যেমন: মহসিন ভাই / সচিব)'; }
+                    };
+                });
+                body.querySelectorAll('[data-fld-move-parent]').forEach(function (sel) {
+                    sel.onchange = function () {
+                        var fid = sel.dataset.fldMoveParent;
+                        var newPid = sel.value || '';
+                        if (newPid && isDescendantFolder(newPid, fid)) {
+                            showToast('অবৈধ মুভ! সাব-ফোল্ডার লুপ তৈরি করা যাবে না।', 'error');
+                            renderScFoldersTab(body);
+                            return;
+                        }
+                        var target = getFolderObj(fid);
+                        if (target) {
+                            target.parentId = newPid;
+                            persistSiteConfig('ফোল্ডার মুভ সম্পন্ন হয়েছে');
+                        }
+                    };
+                });
                 body.querySelectorAll('[data-fld-mv]').forEach(function (b) {
                     b.onclick = function () {
                         if (moveArrayItem(siteConfig.folders, Number(b.dataset.idx), Number(b.dataset.fldMv))) {
@@ -5030,10 +5238,15 @@
                 body.querySelectorAll('[data-fld-del]').forEach(function (b) {
                     b.onclick = function () {
                         var fid = b.dataset.fldDel;
-                        openConfirmModal('এই ফোল্ডারটি মুছে ফেলবেন? (ভেতরের ক্যাটাগরি ও আবেদনগুলো নিরাপদে থাকবে)', function () {
+                        openConfirmModal('এই ফোল্ডারটি মুছে ফেলবেন? (ভেতরের সাব-ফোল্ডারগুলো উপরে উঠে আসবে, ক্যাটাগরি ও আবেদন নিরাপদ থাকবে)', function () {
+                            var fObj = getFolderObj(fid);
+                            var fallbackParent = fObj ? (fObj.parentId || '') : '';
+                            siteConfig.folders.forEach(function (sf) {
+                                if (sf.parentId === fid) sf.parentId = fallbackParent;
+                            });
                             siteConfig.folders = siteConfig.folders.filter(function (f) { return f.id !== fid; });
-                            siteConfig.categories.forEach(function (c) { if (c.folderId === fid) c.folderId = ''; });
-                            if (activeFolderId === fid) activeFolderId = 'all';
+                            siteConfig.categories.forEach(function (c) { if (c.folderId === fid) c.folderId = fallbackParent; });
+                            if (activeFolderId === fid) activeFolderId = fallbackParent || 'all';
                             persistSiteConfig('ফোল্ডার মুছে ফেলা হয়েছে');
                         });
                     };
@@ -5053,7 +5266,7 @@
                             '<div><label class="block text-xs font-bold text-slate-700 mb-1">ক্যাটাগরির নাম *</label>' +
                             '<input id="scCatLabel" required value="' + escapeHtml(ec ? ec.label : '') + '" placeholder="যেমন: ট্রেড লাইসেন্স / ওয়ারিশান" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm"></div>' +
                             '<div><label class="block text-xs font-bold text-slate-700 mb-1">ফোল্ডার</label>' +
-                            '<select id="scCatFolder" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs">' + buildScFolderOptions(ec ? ec.folderId : '', true) + '</select></div>' +
+                            '<select id="scCatFolder" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs">' + buildScFolderOptions(ec ? ec.folderId : '', true, '') + '</select></div>' +
                             '<div><label class="block text-xs font-bold text-slate-700 mb-1">আইকন</label>' +
                             '<select id="scCatIcon" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs">' + buildScIconOptions(ec ? ec.icon : 'fa-certificate') + '</select></div>' +
                             '<div><label class="block text-xs font-bold text-slate-700 mb-1">রঙ</label>' +
@@ -5088,7 +5301,7 @@
                                 '<div class="flex items-center gap-2.5 min-w-0">' +
                                     '<span class="w-9 h-9 rounded-xl flex items-center justify-center text-sm shrink-0 ' + clr.badge + '"><i class="fa-solid ' + escapeHtml(c.icon || 'fa-folder') + '"></i></span>' +
                                     '<div class="min-w-0"><p class="text-sm font-bold text-slate-800 truncate">' + escapeHtml(c.label || c.key) + (c.visible === false ? ' <span class="text-[10px] text-rose-500">(লুকানো)</span>' : '') + '</p>' +
-                                    '<p class="text-[11px] text-slate-500 truncate">' + (fld ? escapeHtml(fld.label) : 'ফোল্ডার ছাড়া') + ' • ফি: ৳' + toBnDigits(c.defaultFee || 0) + ' • ' + toBnDigits(appCnt) + 'টি আবেদন</p></div>' +
+                                    '<p class="text-[11px] text-slate-500 truncate">' + (fld ? escapeHtml(getFolderPathLabel(fld.id)) : 'ফোল্ডার ছাড়া') + ' • ফি: ৳' + toBnDigits(c.defaultFee || 0) + ' • ' + toBnDigits(appCnt) + 'টি আবেদন</p></div>' +
                                 '</div>' +
                                 '<div class="flex items-center gap-1 shrink-0">' +
                                     '<button type="button" data-cat-mv="-1" data-idx="' + i + '" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs"><i class="fa-solid fa-arrow-up"></i></button>' +
