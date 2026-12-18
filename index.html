@@ -183,7 +183,7 @@
     </header>
 
     <!-- ==================== SLIDE-OUT HAMBURGER DRAWER ==================== -->
-    <div id="drawerOverlay" onclick="closeDrawer()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden no-print"></div>
+    <div id="drawerOverlay" onclick="closeDrawer()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden no-print"></div>
     <aside id="navDrawer" class="fixed top-0 right-0 h-full w-72 max-w-[85vw] bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-200 flex flex-col no-print">
         <div class="header-gradient text-white p-4 flex items-center justify-between border-b-2 border-amber-400">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -223,16 +223,19 @@
     <!-- ==================== MAIN CONTENT ==================== -->
     <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 py-6 sm:py-8 no-print">
 
+        <!-- Dynamic Notice Banner (Site Control) -->
+        <div id="scNoticeBanner" class="hidden mb-5"></div>
+
         <!-- ========== 1. PUBLIC VIEW (DEFAULT) ========== -->
         <section id="publicView" class="space-y-6">
             <div class="max-w-xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-8 text-center">
                 <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-50 border border-emerald-100 text-bdgreen-700 flex items-center justify-center text-2xl mb-4">
                     <i class="fa-solid fa-magnifying-glass-chart"></i>
                 </div>
-                <h2 class="font-display-bn text-2xl sm:text-3xl tracking-tight leading-snug">
+                <h2 id="publicSearchHeading" class="font-display-bn text-2xl sm:text-3xl tracking-tight leading-snug">
                     আবেদনের সর্বশেষ অবস্থা জানুন
                 </h2>
-                <p class="font-solaiman font-bold text-[15px] sm:text-base text-emerald-950 leading-[1.68] mt-2.5">
+                <p id="publicSearchSubtitle" class="font-solaiman font-bold text-[15px] sm:text-base text-emerald-950 leading-[1.68] mt-2.5">
                     আপনার সম্পূর্ণ আবেদন নম্বর অথবা ১১ ডিজিটের মোবাইল নম্বর লিখে সকল আবেদনের সর্বশেষ স্ট্যাটাস ও বিস্তারিত তথ্য দেখুন।
                 </p>
 
@@ -255,6 +258,9 @@
 
             <!-- Public Search Results -->
             <div id="publicResultsContainer" class="max-w-xl mx-auto space-y-4"></div>
+
+            <!-- Dynamic Public Services & Links (Site Control) -->
+            <div id="scPublicShowcase" class="max-w-xl mx-auto space-y-4 hidden"></div>
         </section>
 
         <!-- ========== 2. ENTREPRENEUR DASHBOARD (ADMIN VIEW) ========== -->
@@ -291,36 +297,37 @@
             </div>
 
             <!-- Stats Grid -->
+            <div id="statsFolderNote" class="hidden text-xs font-bold text-bdgreen-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5 inline-flex items-center gap-1.5"></div>
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs">
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-semibold text-slate-500">মোট আবেদন</span>
                         <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center text-sm"><i class="fa-solid fa-folder-open"></i></span>
                     </div>
                     <p id="statTotal" class="text-2xl font-bold text-slate-800 mt-2">০</p>
                 </div>
-                <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs">
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-semibold text-slate-500">চলমান/প্রস্তুত</span>
                         <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-sm"><i class="fa-solid fa-clock"></i></span>
                     </div>
                     <p id="statPending" class="text-2xl font-bold text-amber-600 mt-2">০</p>
                 </div>
-                <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs">
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-semibold text-slate-500">ডেলিভারি সম্পন্ন</span>
                         <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm"><i class="fa-solid fa-circle-check"></i></span>
                     </div>
                     <p id="statDelivered" class="text-2xl font-bold text-emerald-600 mt-2">০</p>
                 </div>
-                <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs">
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-semibold text-slate-500">মোট আদায় (৳)</span>
                         <span class="w-8 h-8 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center text-sm"><i class="fa-solid fa-bangladeshi-taka-sign"></i></span>
                     </div>
                     <p id="statPaid" class="text-2xl font-bold text-teal-700 mt-2">৳০</p>
                 </div>
-                <div class="col-span-2 sm:col-span-1 bg-white rounded-2xl p-3.5 border border-rose-200/80 shadow-xs">
+                <div class="col-span-2 sm:col-span-1 bg-white rounded-2xl p-3.5 border border-rose-200/80 shadow-sm">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-semibold text-rose-600">মোট বাকি (৳)</span>
                         <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-sm"><i class="fa-solid fa-hand-holding-dollar"></i></span>
@@ -329,11 +336,12 @@
                 </div>
             </div>
 
-            <!-- STATIC CATEGORY CARD GRID (NO HORIZONTAL SCROLLING) -->
-            <div id="categoryCardGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:gap-3"></div>
+            <!-- DYNAMIC FOLDER BAR & CATEGORY CARD GRID (SITE CONTROL) -->
+            <div id="scFolderBar" class="hidden flex-wrap items-center gap-2"></div>
+            <div id="categoryCardGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3"></div>
 
             <!-- Prominent Real-Time Search Bar & Payment Filters -->
-            <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 shadow-xs space-y-3">
+            <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 shadow-sm space-y-3">
                 <div class="space-y-1.5">
                     <div class="relative">
                         <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-bdgreen-700">
@@ -380,26 +388,26 @@
             <!-- Social Media Icon Links -->
             <div class="flex items-center justify-center gap-3 my-1">
                 <a href="https://facebook.com/gazirobiulislam03" target="_blank" rel="noopener noreferrer" title="Facebook" aria-label="Facebook"
-                    class="w-9 h-9 rounded-full bg-white/10 hover:bg-[#1877F2] text-white border border-white/15 hover:border-[#1877F2] flex items-center justify-center text-sm shadow-xs transition-all duration-200 hover:-translate-y-0.5">
+                    class="w-9 h-9 rounded-full bg-white/10 hover:bg-[#1877F2] text-white border border-white/15 hover:border-[#1877F2] flex items-center justify-center text-sm shadow-sm transition-all duration-200 hover:-translate-y-0.5">
                     <i class="fa-brands fa-facebook-f"></i>
                 </a>
                 <a href="https://wa.me/8801711329527" target="_blank" rel="noopener noreferrer" title="WhatsApp" aria-label="WhatsApp"
-                    class="w-9 h-9 rounded-full bg-white/10 hover:bg-[#25D366] text-white border border-white/15 hover:border-[#25D366] flex items-center justify-center text-base shadow-xs transition-all duration-200 hover:-translate-y-0.5">
+                    class="w-9 h-9 rounded-full bg-white/10 hover:bg-[#25D366] text-white border border-white/15 hover:border-[#25D366] flex items-center justify-center text-base shadow-sm transition-all duration-200 hover:-translate-y-0.5">
                     <i class="fa-brands fa-whatsapp"></i>
                 </a>
                 <a href="https://t.me/gmrobiulislam" target="_blank" rel="noopener noreferrer" title="Telegram" aria-label="Telegram"
-                    class="w-9 h-9 rounded-full bg-white/10 hover:bg-[#229ED9] text-white border border-white/15 hover:border-[#229ED9] flex items-center justify-center text-base shadow-xs transition-all duration-200 hover:-translate-y-0.5">
+                    class="w-9 h-9 rounded-full bg-white/10 hover:bg-[#229ED9] text-white border border-white/15 hover:border-[#229ED9] flex items-center justify-center text-base shadow-sm transition-all duration-200 hover:-translate-y-0.5">
                     <i class="fa-brands fa-telegram"></i>
                 </a>
             </div>
-            <p class="text-xs text-slate-400">
+            <p id="footerCopyrightText" class="text-xs text-slate-400">
                 © ২০২৬ ২নং কাশিমাড়ী ইউনিয়ন পরিষদ (ডিজিটাল সেন্টার), শ্যামনগর, সাতক্ষীরা • সর্বস্বত্ব সংরক্ষিত।
             </p>
         </div>
     </footer>
 
     <!-- ==================== MODAL 1: ADMIN LOGIN ==================== -->
-    <div id="adminLoginModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+    <div id="adminLoginModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
         <div class="bg-white rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden">
             <div class="header-gradient text-white px-4 py-3.5 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
@@ -444,7 +452,7 @@
     </div>
 
     <!-- ==================== MODAL 2: ADMIN MANAGEMENT (SUPER ADMIN ONLY) ==================== -->
-    <div id="adminManageModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4 no-print">
+    <div id="adminManageModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 no-print">
         <div class="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
             <div class="header-gradient text-white px-4 py-3.5 flex items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-2 min-w-0">
@@ -507,7 +515,7 @@
     </div>
 
     <!-- ==================== MODAL 3: ADD / EDIT APPLICATION ==================== -->
-    <div id="appModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4 no-print">
+    <div id="appModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 no-print">
         <div class="bg-white rounded-2xl w-full max-w-lg max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
             <div class="header-gradient text-white px-4 py-3.5 flex items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-2 min-w-0">
@@ -606,6 +614,9 @@
                         class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-bdgreen-600/30">
                 </div>
 
+                <!-- Dynamic Custom Fields (Site Control) -->
+                <div id="scDynamicFieldsWrap" class="hidden bg-purple-50/60 border border-purple-200 rounded-xl p-3.5 space-y-3"></div>
+
                 <!-- Optional PDF Attachment in Application Form -->
                 <div class="bg-indigo-50/60 border border-indigo-200 rounded-xl p-3.5 space-y-2">
                     <div class="flex items-center justify-between gap-2">
@@ -643,7 +654,7 @@
     </div>
 
     <!-- ==================== MODAL 4: QUICK PAYMENT (টাকা জমা) ==================== -->
-    <div id="paymentModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+    <div id="paymentModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
         <div class="bg-white rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden">
             <div class="header-gradient text-white px-4 py-3.5 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
@@ -691,7 +702,7 @@
     </div>
 
     <!-- ==================== MODAL 5: MONEY RECEIPT, PRINT, PDF & JPG ==================== -->
-    <div id="receiptModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 hidden items-center justify-center p-2 sm:p-4">
+    <div id="receiptModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-2 sm:p-4">
         <div class="bg-slate-100 rounded-2xl w-full max-w-2xl max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
             <div class="bg-slate-900 text-white px-3.5 py-3 space-y-2.5 shrink-0 no-print">
                 <div class="flex flex-wrap items-center justify-between gap-2">
@@ -724,13 +735,13 @@
 
                 <!-- Action Buttons: Print, PDF, JPG -->
                 <div class="grid grid-cols-3 gap-2">
-                    <button type="button" onclick="printReceipt()" class="py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs">
+                    <button type="button" onclick="printReceipt()" class="py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm">
                         <i class="fa-solid fa-print"></i> <span>প্রিন্ট করুন</span>
                     </button>
-                    <button type="button" id="btnDownloadPdf" onclick="downloadReceiptPdf()" class="py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs">
+                    <button type="button" id="btnDownloadPdf" onclick="downloadReceiptPdf()" class="py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm">
                         <i class="fa-solid fa-file-pdf"></i> <span>PDF</span>
                     </button>
-                    <button type="button" id="btnDownloadJpg" onclick="downloadReceiptJpg()" class="py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs">
+                    <button type="button" id="btnDownloadJpg" onclick="downloadReceiptJpg()" class="py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm">
                         <i class="fa-solid fa-image"></i> <span>JPG</span>
                     </button>
                 </div>
@@ -744,7 +755,7 @@
     </div>
 
     <!-- ==================== MODAL 6: SMS / WHATSAPP & DIRECT API ==================== -->
-    <div id="smsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4 no-print">
+    <div id="smsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 no-print">
         <div class="bg-white rounded-2xl w-full max-w-md max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
             <div class="header-gradient text-white px-4 py-3.5 flex items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-2 min-w-0">
@@ -795,7 +806,7 @@
                         <input type="date" id="smsCustomReadyDate" onchange="onSmsReadyDateChange()" oninput="onSmsReadyDateChange()"
                             class="flex-1 px-3 py-2 rounded-lg border border-sky-300 bg-white text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500/30">
                         <button type="button" onclick="setSmsReadyDateToday()"
-                            class="px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shrink-0 shadow-xs transition-all">
+                            class="px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shrink-0 shadow-sm transition-all">
                             আজকের তারিখ
                         </button>
                     </div>
@@ -838,7 +849,7 @@
     </div>
 
     <!-- ==================== MODAL 7: COUNCIL SETTINGS & CLOUD BACKUP ==================== -->
-    <div id="settingsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4 no-print">
+    <div id="settingsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 no-print">
         <div class="bg-white rounded-2xl w-full max-w-lg max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
             <div class="header-gradient text-white px-4 py-3.5 flex items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-2 min-w-0">
@@ -984,7 +995,7 @@
     </div>
 
     <!-- ==================== MODAL 8: CLOUD RECYCLE BIN (TRASH) ==================== -->
-    <div id="trashModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4 no-print">
+    <div id="trashModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 no-print">
         <div class="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
             <div class="bg-amber-600 text-white px-4 py-3.5 flex items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-2 min-w-0">
@@ -1005,7 +1016,7 @@
     </div>
 
     <!-- ==================== MODAL 9: CONFIRMATION DIALOG ==================== -->
-    <div id="confirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[60] hidden items-center justify-center p-4 no-print">
+    <div id="confirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] hidden items-center justify-center p-4 no-print">
         <div class="bg-white rounded-2xl w-full max-w-xs p-5 shadow-2xl space-y-4 text-center">
             <div class="w-12 h-12 mx-auto rounded-full bg-rose-50 text-rose-600 flex items-center justify-center text-xl">
                 <i class="fa-solid fa-triangle-exclamation"></i>
@@ -1019,7 +1030,7 @@
     </div>
 
     <!-- ==================== MODAL 10: SMS QUEUE LOG & BRIDGE STATUS ==================== -->
-    <div id="smsQueueModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4 no-print">
+    <div id="smsQueueModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 no-print">
         <div class="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
             <div class="header-gradient text-white px-4 py-3.5 flex items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-2 min-w-0">
@@ -1058,7 +1069,7 @@
     </div>
 
     <!-- ==================== MODAL 11: PDF UPLOAD & MANAGEMENT ==================== -->
-    <div id="pdfUploadModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4 no-print">
+    <div id="pdfUploadModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 no-print">
         <div class="bg-white rounded-2xl w-full max-w-md max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
             <div class="header-gradient text-white px-4 py-3.5 flex items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-2 min-w-0">
@@ -1104,11 +1115,11 @@
 
                     <div class="grid grid-cols-2 gap-2">
                         <a id="pdfCurrentViewLink" href="#" target="_blank" rel="noopener noreferrer" download
-                            class="py-2 rounded-lg bg-bdgreen-700 hover:bg-bdgreen-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs">
+                            class="py-2 rounded-lg bg-bdgreen-700 hover:bg-bdgreen-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm">
                             <i class="fa-solid fa-download"></i> <span>PDF দেখুন / ডাউনলোড</span>
                         </a>
                         <button type="button" onclick="deleteApplicationPdf()"
-                            class="py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs">
+                            class="py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm">
                             <i class="fa-solid fa-trash"></i> <span>ফাইল মুছুন</span>
                         </button>
                     </div>
@@ -1144,6 +1155,29 @@
         </div>
     </div>
 
+    <!-- ==================== MODAL 12: SITE CONTROL (A-TO-Z DYNAMIC MANAGEMENT) ==================== -->
+    <div id="scModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[55] hidden items-center justify-center p-2.5 sm:p-4 no-print">
+        <div class="bg-white rounded-2xl w-full max-w-2xl max-h-[93vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="header-gradient text-white px-4 py-3.5 flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2 min-w-0">
+                    <button type="button" onclick="closeSiteControlModal()" aria-label="ফিরে যান" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-arrow-left text-sm"></i>
+                    </button>
+                    <h3 class="text-base font-bold flex items-center gap-2 truncate">
+                        <i class="fa-solid fa-sliders"></i>
+                        <span>সাইট কন্ট্রোল (এ-টু-জেড)</span>
+                    </h3>
+                </div>
+                <button type="button" onclick="closeSiteControlModal()" aria-label="বন্ধ করুন" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="scTabBar" class="grid grid-cols-4 gap-1.5 p-2.5 bg-slate-100 border-b border-slate-200 shrink-0"></div>
+            <div id="scDirtyBanner" class="hidden px-3.5 py-2 bg-amber-50 border-b border-amber-200 text-[11px] font-bold text-amber-900 flex items-center justify-between gap-2 shrink-0"></div>
+            <div id="scBody" class="p-3.5 sm:p-5 overflow-y-auto flex-1 space-y-4"></div>
+        </div>
+    </div>
+
     <!-- ==================== TOAST NOTIFICATION ==================== -->
     <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] hidden px-4 py-2.5 rounded-xl shadow-xl text-xs sm:text-sm font-semibold max-w-[92vw] text-center no-print transition-all"></div>
 
@@ -1161,7 +1195,71 @@
             var LS_CACHE_TRASH = 'udc_kashimari_cache_trash_v8';
             var LS_CACHE_SETTINGS = 'udc_kashimari_cache_settings_v8';
             var LS_CACHE_ADMINS = 'udc_kashimari_cache_admins_v8';
+            var LS_CACHE_SITE_CONFIG = 'udc_kashimari_cache_site_config_v2';
             var LS_SESSION = 'udc_kashimari_session_v8';
+
+            // Site Control Constants
+            var SC_ICONS = [
+                'fa-folder-open', 'fa-folder', 'fa-baby', 'fa-file-signature', 'fa-id-badge',
+                'fa-person-pregnant', 'fa-certificate', 'fa-id-card', 'fa-address-card', 'fa-file-lines',
+                'fa-file-pdf', 'fa-landmark', 'fa-house-user', 'fa-users', 'fa-user-tie',
+                'fa-hand-holding-dollar', 'fa-heart-pulse', 'fa-wheat-awn', 'fa-briefcase', 'fa-graduation-cap',
+                'fa-stamp', 'fa-shield-halved', 'fa-scroll', 'fa-receipt', 'fa-globe',
+                'fa-link', 'fa-circle-info', 'fa-star', 'fa-building-columns', 'fa-store',
+                'fa-phone', 'fa-envelope', 'fa-check-double', 'fa-clipboard-check', 'fa-scale-balanced'
+            ];
+
+            var SC_COLORS = {
+                emerald: { label: 'সবুজ', badge: 'text-emerald-700 bg-emerald-50', activeRing: 'ring-2 ring-emerald-700 bg-emerald-50/70 border-emerald-600' },
+                sky:     { label: 'আকাশি', badge: 'text-sky-600 bg-sky-50', activeRing: 'ring-2 ring-sky-600 bg-sky-50/70 border-sky-500' },
+                indigo:  { label: 'নীল', badge: 'text-indigo-600 bg-indigo-50', activeRing: 'ring-2 ring-indigo-600 bg-indigo-50/70 border-indigo-500' },
+                amber:   { label: 'হলুদ/কমলা', badge: 'text-amber-600 bg-amber-50', activeRing: 'ring-2 ring-amber-600 bg-amber-50/70 border-amber-500' },
+                rose:    { label: 'গোলাপি/লাল', badge: 'text-rose-600 bg-rose-50', activeRing: 'ring-2 ring-rose-600 bg-rose-50/70 border-rose-500' },
+                teal:    { label: 'টিল', badge: 'text-teal-600 bg-teal-50', activeRing: 'ring-2 ring-teal-600 bg-teal-50/70 border-teal-500' },
+                purple:  { label: 'বেগুনি', badge: 'text-purple-600 bg-purple-50', activeRing: 'ring-2 ring-purple-600 bg-purple-50/70 border-purple-500' },
+                slate:   { label: 'ধূসর', badge: 'text-slate-700 bg-slate-100', activeRing: 'ring-2 ring-slate-700 bg-slate-100 border-slate-500' }
+            };
+
+            var DEFAULT_STATUSES = ['চলমান', 'প্রস্তুত', 'ডেলিভারি সম্পন্ন'];
+
+            var DEFAULT_PUBLIC_HEADING = 'আবেদনের সর্বশেষ অবস্থা জানুন';
+            var DEFAULT_PUBLIC_SUBTITLE = 'আপনার সম্পূর্ণ আবেদন নম্বর অথবা ১১ ডিজিটের মোবাইল নম্বর লিখে সকল আবেদনের সর্বশেষ স্ট্যাটাস ও বিস্তারিত তথ্য দেখুন।';
+            var DEFAULT_PUBLIC_PLACEHOLDER = 'আবেদন নং অথবা ১১ ডিজিটের মোবাইল নং...';
+            var DEFAULT_FOOTER_COPYRIGHT = '© ২০২৬ ২নং কাশিমাড়ী ইউনিয়ন পরিষদ (ডিজিটাল সেন্টার), শ্যামনগর, সাতক্ষীরা • সর্বস্বত্ব সংরক্ষিত।';
+
+            var DEFAULT_SITE_CONFIG = {
+                version: 2,
+                updatedAt: 0,
+                settings: {
+                    allowSubAdmins: false,
+                    noticeEnabled: false,
+                    noticeText: '',
+                    noticeTone: 'amber',
+                    publicHeading: '',
+                    publicSubtitle: '',
+                    publicPlaceholder: '',
+                    showPublicShowcase: false,
+                    footerFacebook: 'https://facebook.com/gazirobiulislam03',
+                    footerWhatsApp: 'https://wa.me/8801711329527',
+                    footerTelegram: 'https://t.me/gmrobiulislam',
+                    footerCopyright: ''
+                },
+                folders: [
+                    { id: 'fld_citizen', label: 'নাগরিক ও নিবন্ধন', icon: 'fa-folder-open', color: 'emerald', visible: true },
+                    { id: 'fld_allowance', label: 'কার্ড ও ভাতা', icon: 'fa-id-badge', color: 'amber', visible: true }
+                ],
+                categories: [
+                    { key: 'জন্মনিবন্ধন', label: 'জন্মনিবন্ধন', folderId: 'fld_citizen', icon: 'fa-baby', color: 'sky', defaultFee: 0, visible: true, showOnPublic: true, publicUrl: '', smsReceived: '', smsReady: '', smsDelivered: '', smsDue: '' },
+                    { key: 'মৃত্যু নিবন্ধন', label: 'মৃত্যু নিবন্ধন', folderId: 'fld_citizen', icon: 'fa-file-signature', color: 'indigo', defaultFee: 0, visible: true, showOnPublic: true, publicUrl: '', smsReceived: '', smsReady: '', smsDelivered: '', smsDue: '' },
+                    { key: 'শিশুকার্ড', label: 'শিশুকার্ড', folderId: 'fld_allowance', icon: 'fa-id-badge', color: 'amber', defaultFee: 0, visible: true, showOnPublic: true, publicUrl: '', smsReceived: '', smsReady: '', smsDelivered: '', smsDue: '' },
+                    { key: 'মাতৃকালীন আবেদন', label: 'মাতৃকালীন আবেদন', folderId: 'fld_allowance', icon: 'fa-person-pregnant', color: 'rose', defaultFee: 0, visible: true, showOnPublic: true, publicUrl: '', smsReceived: '', smsReady: '', smsDelivered: '', smsDue: '' }
+                ],
+                customFields: [],
+                extraStatuses: [],
+                cardActions: [],
+                publicLinks: [],
+                drawerLinks: []
+            };
 
             // Permanently Protected Primary Super Admin
             var SUPER_ADMIN_DEF = {
@@ -1198,8 +1296,13 @@
             var isCloudConnected = false;
 
             var activeView = 'public'; // 'public' | 'admin'
+            var activeFolderId = 'all';
             var activeCategory = 'all';
             var activePaymentFilter = 'all';
+            var siteConfig = JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG));
+            var scConfigDirty = false;
+            var scActiveTab = 'folders';
+            var scEdit = { folderId: null, catKey: null, fieldId: null, actionId: null, drawerLinkId: null, publicLinkId: null };
             var currentReceiptApp = null;
             var receiptFormat = 'a6'; // Default: A6 (1/4 A4)
             var receiptColor = true;
@@ -1281,6 +1384,108 @@
                 }, 3400);
             }
 
+            function toSafeArray(val) {
+                if (Array.isArray(val)) return val.filter(function (x) { return x != null; });
+                if (val && typeof val === 'object') {
+                    return Object.keys(val).sort(function (a, b) {
+                        var na = Number(a), nb = Number(b);
+                        if (!isNaN(na) && !isNaN(nb)) return na - nb;
+                        return String(a).localeCompare(String(b));
+                    }).map(function (k) { return val[k]; }).filter(function (x) { return x != null; });
+                }
+                return [];
+            }
+
+            function deepClone(obj) {
+                return JSON.parse(JSON.stringify(obj));
+            }
+
+            function normalizeSiteConfig(raw) {
+                var base = deepClone(DEFAULT_SITE_CONFIG);
+                if (!raw || typeof raw !== 'object') return base;
+                base.updatedAt = Number(raw.updatedAt) || 0;
+                if (raw.settings && typeof raw.settings === 'object') {
+                    base.settings = Object.assign({}, base.settings, raw.settings);
+                }
+                if (raw.folders !== undefined) {
+                    base.folders = toSafeArray(raw.folders).filter(function (f) { return f && typeof f === 'object' && f.id && f.label; });
+                }
+                if (raw.categories !== undefined) {
+                    var cats = toSafeArray(raw.categories).filter(function (c) { return c && typeof c === 'object' && c.key; });
+                    if (cats.length > 0) base.categories = cats;
+                }
+                base.customFields = toSafeArray(raw.customFields).filter(function (f) { return f && typeof f === 'object' && f.id && f.label; });
+                base.extraStatuses = toSafeArray(raw.extraStatuses).map(function (s) { return String(s || '').trim(); }).filter(Boolean);
+                base.cardActions = toSafeArray(raw.cardActions).filter(function (a) { return a && typeof a === 'object' && a.id && a.label; });
+                base.publicLinks = toSafeArray(raw.publicLinks).filter(function (l) { return l && typeof l === 'object' && l.id && l.label; });
+                base.drawerLinks = toSafeArray(raw.drawerLinks).filter(function (l) { return l && typeof l === 'object' && l.id && l.label; });
+                return base;
+            }
+
+            function safeUrl(u) {
+                var str = String(u || '').trim();
+                if (!str) return '';
+                if (/^(https?:|tel:|mailto:|sms:)/i.test(str)) return str;
+                if (/^www\./i.test(str)) return 'https://' + str;
+                return '';
+            }
+
+            function getScColor(name) {
+                return SC_COLORS[name] || SC_COLORS.emerald;
+            }
+
+            function canManageSiteControl() {
+                if (!currentAdmin) return false;
+                if (currentAdmin.role === 'super_admin' || currentAdmin.id === SUPER_ADMIN_DEF.id) return true;
+                return !!(siteConfig.settings && siteConfig.settings.allowSubAdmins);
+            }
+
+            function getCategoryObj(key) {
+                return siteConfig.categories.find(function (c) { return c.key === key; }) || null;
+            }
+
+            function getCategoryLabel(key) {
+                var c = getCategoryObj(key);
+                return c ? (c.label || c.key) : (key || '');
+            }
+
+            function getFolderCatKeysMap(folderId) {
+                var map = {};
+                siteConfig.categories.forEach(function (c) {
+                    if (c.folderId === folderId) map[c.key] = true;
+                });
+                return map;
+            }
+
+            function formatCustomFieldDisplay(field, val) {
+                if (!field) return '';
+                if (field.type === 'checkbox') return val ? 'হ্যাঁ ✓' : '';
+                if (val == null || String(val).trim() === '') return '';
+                if (field.type === 'date') return formatDateBn(val);
+                return String(val);
+            }
+
+            function moveArrayItem(arr, idx, dir) {
+                var target = idx + dir;
+                if (target < 0 || target >= arr.length) return false;
+                var tmp = arr[idx];
+                arr[idx] = arr[target];
+                arr[target] = tmp;
+                return true;
+            }
+
+            function makeScId(prefix) {
+                return prefix + '_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+            }
+
+            function getAllStatuses() {
+                var out = DEFAULT_STATUSES.slice();
+                siteConfig.extraStatuses.forEach(function (st) {
+                    if (st && out.indexOf(st) === -1) out.push(st);
+                });
+                return out;
+            }
+
             // ==================== SMART BACK NAVIGATION SYSTEM ====================
             function pushBrowserState(tag) {
                 try {
@@ -1305,6 +1510,7 @@
                 if (!btn) return;
                 var canGoBack = isDrawerOpen() ||
                     isModalOpen('confirmModal') ||
+                    isModalOpen('scModal') ||
                     isModalOpen('pdfUploadModal') ||
                     isModalOpen('smsQueueModal') ||
                     isModalOpen('trashModal') ||
@@ -1331,6 +1537,7 @@
             window.goBack = function () {
                 if (isDrawerOpen()) { window.closeDrawer(); return; }
                 if (isModalOpen('confirmModal')) { window.closeConfirmModal(); return; }
+                if (isModalOpen('scModal')) { window.closeSiteControlModal(); return; }
                 if (isModalOpen('pdfUploadModal')) { window.closePdfModal(); return; }
                 if (isModalOpen('smsQueueModal')) { window.closeSmsQueueModal(); return; }
                 if (isModalOpen('trashModal')) { window.closeTrashModal(); return; }
@@ -1368,7 +1575,7 @@
 
             window.addEventListener('popstate', function () {
                 if (isDrawerOpen() ||
-                    isModalOpen('confirmModal') || isModalOpen('pdfUploadModal') || isModalOpen('smsQueueModal') || isModalOpen('trashModal') ||
+                    isModalOpen('confirmModal') || isModalOpen('scModal') || isModalOpen('pdfUploadModal') || isModalOpen('smsQueueModal') || isModalOpen('trashModal') ||
                     isModalOpen('settingsModal') || isModalOpen('smsModal') ||
                     isModalOpen('receiptModal') || isModalOpen('paymentModal') ||
                     isModalOpen('appModal') || isModalOpen('adminManageModal') ||
@@ -1658,6 +1865,121 @@
                 if (byId('footerCouncilTitle')) {
                     byId('footerCouncilTitle').textContent = (upSettings.name || DEFAULT_SETTINGS.name) + ' ' + (upSettings.subtitle || DEFAULT_SETTINGS.subtitle) + ', ' + (upSettings.address || DEFAULT_SETTINGS.address);
                 }
+                applySiteControlTexts();
+            }
+
+            function applySiteControlTexts() {
+                var st = siteConfig.settings || {};
+
+                // Notice Banner
+                var banner = byId('scNoticeBanner');
+                if (banner) {
+                    if (st.noticeEnabled && String(st.noticeText || '').trim()) {
+                        var toneMap = {
+                            amber: 'bg-amber-50 border-amber-300 text-amber-900',
+                            emerald: 'bg-emerald-50 border-emerald-300 text-emerald-900',
+                            rose: 'bg-rose-50 border-rose-300 text-rose-900',
+                            sky: 'bg-sky-50 border-sky-300 text-sky-900'
+                        };
+                        var toneCls = toneMap[st.noticeTone] || toneMap.amber;
+                        banner.className = 'mb-5 px-4 py-3 rounded-2xl border text-xs sm:text-sm font-bold flex items-start gap-2.5 shadow-sm ' + toneCls;
+                        banner.innerHTML = '<i class="fa-solid fa-bullhorn mt-0.5 shrink-0"></i><span>' + escapeHtml(st.noticeText) + '</span>';
+                    } else {
+                        banner.className = 'hidden mb-5';
+                        banner.innerHTML = '';
+                    }
+                }
+
+                // Public Search Text Overrides
+                if (byId('publicSearchHeading')) {
+                    byId('publicSearchHeading').textContent = st.publicHeading ? st.publicHeading : DEFAULT_PUBLIC_HEADING;
+                }
+                if (byId('publicSearchSubtitle')) {
+                    byId('publicSearchSubtitle').textContent = st.publicSubtitle ? st.publicSubtitle : DEFAULT_PUBLIC_SUBTITLE;
+                }
+                if (byId('publicSearchInput')) {
+                    byId('publicSearchInput').placeholder = st.publicPlaceholder ? st.publicPlaceholder : DEFAULT_PUBLIC_PLACEHOLDER;
+                }
+
+                // Footer Social Links & Copyright
+                var footer = document.querySelector('footer');
+                if (footer) {
+                    footer.querySelectorAll('a[aria-label]').forEach(function (a) {
+                        var lbl = a.getAttribute('aria-label');
+                        var newUrl = '';
+                        if (lbl === 'Facebook') newUrl = st.footerFacebook;
+                        else if (lbl === 'WhatsApp') newUrl = st.footerWhatsApp;
+                        else if (lbl === 'Telegram') newUrl = st.footerTelegram;
+                        var valid = safeUrl(newUrl);
+                        if (valid) {
+                            a.href = valid;
+                            a.classList.remove('hidden');
+                        } else if (String(newUrl || '').trim() === '') {
+                            a.classList.add('hidden');
+                        }
+                    });
+                }
+                if (byId('footerCopyrightText')) {
+                    byId('footerCopyrightText').textContent = st.footerCopyright ? st.footerCopyright : DEFAULT_FOOTER_COPYRIGHT;
+                }
+
+                renderPublicShowcase();
+            }
+
+            function renderPublicShowcase() {
+                var box = byId('scPublicShowcase');
+                if (!box) return;
+                var st = siteConfig.settings || {};
+                var showCats = !!st.showPublicShowcase;
+                var links = siteConfig.publicLinks || [];
+
+                if (!showCats && links.length === 0) {
+                    box.classList.add('hidden');
+                    box.innerHTML = '';
+                    return;
+                }
+
+                var html = '';
+                if (showCats) {
+                    var pubCats = siteConfig.categories.filter(function (c) { return c.visible !== false && c.showOnPublic !== false; });
+                    if (pubCats.length > 0) {
+                        html += '<div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 space-y-3">' +
+                            '<h3 class="text-sm font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-layer-group text-bdgreen-700"></i><span>উপলব্ধ সেবাসমূহ</span></h3>' +
+                            '<div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">' +
+                            pubCats.map(function (c) {
+                                var clr = getScColor(c.color);
+                                var href = safeUrl(c.publicUrl);
+                                var inner = '<span class="w-8 h-8 rounded-lg flex items-center justify-center text-sm shrink-0 ' + clr.badge + '"><i class="fa-solid ' + escapeHtml(c.icon || 'fa-folder') + '"></i></span>' +
+                                    '<span class="text-xs font-bold text-slate-800 leading-tight">' + escapeHtml(c.label || c.key) + '</span>';
+                                if (href) {
+                                    return '<a href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:border-bdgreen-600 bg-slate-50/50 transition-all">' + inner + '</a>';
+                                }
+                                return '<div class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50/50">' + inner + '</div>';
+                            }).join('') +
+                            '</div></div>';
+                    }
+                }
+                if (links.length > 0) {
+                    var validLinksHtml = links.map(function (lnk) {
+                        var href = safeUrl(lnk.url);
+                        if (!href) return '';
+                        return '<a href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs font-bold text-sky-900 transition-all">' +
+                            '<i class="fa-solid ' + escapeHtml(lnk.icon || 'fa-link') + ' text-sky-600 shrink-0"></i><span class="truncate">' + escapeHtml(lnk.label) + '</span></a>';
+                    }).join('');
+                    if (validLinksHtml) {
+                        html += '<div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 space-y-3">' +
+                            '<h3 class="text-sm font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-globe text-sky-600"></i><span>গুরুত্বপূর্ণ লিংক</span></h3>' +
+                            '<div class="grid grid-cols-2 gap-2">' + validLinksHtml + '</div></div>';
+                    }
+                }
+
+                if (html) {
+                    box.innerHTML = html;
+                    box.classList.remove('hidden');
+                } else {
+                    box.classList.add('hidden');
+                    box.innerHTML = '';
+                }
             }
 
             // ==================== LOCAL CACHE (FAST READ & SESSION ONLY) ====================
@@ -1671,6 +1993,8 @@
                     if (cSet) upSettings = Object.assign({}, DEFAULT_SETTINGS, JSON.parse(cSet) || {});
                     var cAdm = localStorage.getItem(LS_CACHE_ADMINS);
                     if (cAdm) adminsMap = JSON.parse(cAdm) || {};
+                    var cSc = localStorage.getItem(LS_CACHE_SITE_CONFIG);
+                    if (cSc) siteConfig = normalizeSiteConfig(JSON.parse(cSc));
                     ensureSuperAdminInMap();
 
                     var rawSess = localStorage.getItem(LS_SESSION);
@@ -1693,6 +2017,7 @@
                     localStorage.setItem(LS_CACHE_TRASH, JSON.stringify(trashMap));
                     localStorage.setItem(LS_CACHE_SETTINGS, JSON.stringify(upSettings));
                     localStorage.setItem(LS_CACHE_ADMINS, JSON.stringify(adminsMap));
+                    localStorage.setItem(LS_CACHE_SITE_CONFIG, JSON.stringify(siteConfig));
                     if (currentAdmin) {
                         localStorage.setItem(LS_SESSION, JSON.stringify({ username: currentAdmin.username }));
                     } else {
@@ -1818,6 +2143,13 @@
                             upSettings = mergedSettings;
                         }
                         adminsMap = (data.admins && typeof data.admins === 'object') ? data.admins : {};
+                        if (data.site_config && typeof data.site_config === 'object' && !scConfigDirty) {
+                            var remoteScTs = Number(data.site_config.updatedAt) || 0;
+                            var localScTs = Number(siteConfig.updatedAt) || 0;
+                            if (remoteScTs >= localScTs || localScTs === 0) {
+                                siteConfig = normalizeSiteConfig(data.site_config);
+                            }
+                        }
                     }
 
                     ensureSuperAdminInMap();
@@ -1922,12 +2254,28 @@
                         if (byId('drawerAdminUser')) byId('drawerAdminUser').textContent = currentAdmin.username || '';
                     }
 
+                    var siteCtrlBtn = canManageSiteControl()
+                        ? '<button type="button" onclick="closeDrawer(); openSiteControlModal();" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-bold text-purple-800 bg-purple-50 hover:bg-purple-100 border border-purple-200 transition-all">' +
+                              '<i class="fa-solid fa-sliders w-5 text-center text-purple-600"></i>' +
+                              '<span>সাইট কন্ট্রোল (এ-টু-জেড)</span>' +
+                          '</button>'
+                        : '';
+
                     var adminMgmtBtn = isSuper
                         ? '<button type="button" onclick="closeDrawer(); openAdminManageModal();" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-50 transition-all">' +
                               '<i class="fa-solid fa-users-gear w-5 text-center text-indigo-600"></i>' +
                               '<span>অ্যাডমিন ম্যানেজমেন্ট</span>' +
                           '</button>'
                         : '';
+
+                    var customDrawerLinksAdmin = (siteConfig.drawerLinks || []).map(function (lnk) {
+                        var href = safeUrl(lnk.url);
+                        if (!href) return '';
+                        return '<a href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-50 transition-all">' +
+                            '<i class="fa-solid ' + escapeHtml(lnk.icon || 'fa-link') + ' w-5 text-center text-teal-600"></i>' +
+                            '<span class="truncate">' + escapeHtml(lnk.label || 'লিংক') + '</span>' +
+                        '</a>';
+                    }).join('');
 
                     listEl.innerHTML =
                         '<button type="button" onclick="closeDrawer(); switchView(\'admin\');" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-bold transition-all ' + (activeView === 'admin' ? 'bg-emerald-50 text-bdgreen-800 border border-emerald-200' : 'text-slate-700 hover:bg-slate-50') + '">' +
@@ -1946,7 +2294,9 @@
                             '<i class="fa-solid fa-tower-cell w-5 text-center text-indigo-600"></i>' +
                             '<span>SMS কিউ ও স্ট্যাটাস</span>' +
                         '</button>' +
+                        siteCtrlBtn +
                         adminMgmtBtn +
+                        customDrawerLinksAdmin +
                         '<button type="button" onclick="closeDrawer(); syncFromCloud(true);" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-50 transition-all">' +
                             '<i class="fa-solid fa-arrows-rotate w-5 text-center text-emerald-600"></i>' +
                             '<span>ডাটাবেজ সিঙ্ক করুন</span>' +
@@ -1967,7 +2317,15 @@
                         '<button type="button" onclick="closeDrawer(); openAdminLoginModal();" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-50 transition-all">' +
                             '<i class="fa-solid fa-lock w-5 text-center text-amber-600"></i>' +
                             '<span>অ্যাডমিন লগইন</span>' +
-                        '</button>';
+                        '</button>' +
+                        (siteConfig.drawerLinks || []).filter(function (l) { return !!l.publicVisible; }).map(function (lnk) {
+                            var href = safeUrl(lnk.url);
+                            if (!href) return '';
+                            return '<a href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-50 transition-all">' +
+                                '<i class="fa-solid ' + escapeHtml(lnk.icon || 'fa-link') + ' w-5 text-center text-teal-600"></i>' +
+                                '<span class="truncate">' + escapeHtml(lnk.label || 'লিংক') + '</span>' +
+                            '</a>';
+                        }).join('');
                 }
             }
 
@@ -2212,7 +2570,7 @@
 
                 if (matched.length === 0) {
                     container.innerHTML =
-                        '<div class="bg-white rounded-2xl border border-rose-200 p-6 text-center shadow-xs">' +
+                        '<div class="bg-white rounded-2xl border border-rose-200 p-6 text-center shadow-sm">' +
                             '<div class="w-12 h-12 mx-auto rounded-full bg-rose-50 text-rose-500 flex items-center justify-center text-xl mb-2">' +
                                 '<i class="fa-solid fa-circle-xmark"></i>' +
                             '</div>' +
@@ -2250,17 +2608,35 @@
                                     '</div>' +
                                 '</div>' +
                                 '<a href="' + escapeHtml(app.pdfUrl) + '" target="_blank" rel="noopener noreferrer" download="' + escapeHtml(app.pdfFileName || 'certificate.pdf') + '"' +
-                                    ' class="w-full py-2.5 rounded-xl header-gradient hover:opacity-95 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition-all">' +
+                                    ' class="w-full py-2.5 rounded-xl header-gradient hover:opacity-95 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-all">' +
                                     '<i class="fa-solid fa-file-arrow-down"></i>' +
                                     '<span>সনদ / PDF ডাউনলোড করুন</span>' +
                                 '</a>' +
                             '</div>';
                     }
 
+                    var pubCustomRows = '';
+                    if (app.customFields && siteConfig.customFields.length > 0) {
+                        var prArr = [];
+                        siteConfig.customFields.forEach(function (f) {
+                            if (!f.showOnPublic) return;
+                            if (f.categoryKey !== '__all__' && f.categoryKey !== app.category) return;
+                            var dv = formatCustomFieldDisplay(f, app.customFields[f.id]);
+                            if (dv) {
+                                prArr.push('<div class="flex justify-between gap-2 text-xs py-1 border-b border-dashed border-slate-200 last:border-0">' +
+                                    '<span class="text-slate-500">' + escapeHtml(f.label) + ':</span>' +
+                                    '<strong class="text-slate-800 text-right">' + escapeHtml(dv) + '</strong></div>');
+                            }
+                        });
+                        if (prArr.length > 0) {
+                            pubCustomRows = '<div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">' + prArr.join('') + '</div>';
+                        }
+                    }
+
                     return '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">' +
                         '<div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 pb-3">' +
                             '<div>' +
-                                '<span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-bdgreen-700 border border-emerald-200">' + escapeHtml(app.category) + '</span>' +
+                                '<span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-bdgreen-700 border border-emerald-200">' + escapeHtml(getCategoryLabel(app.category)) + '</span>' +
                                 '<h3 class="text-base sm:text-lg font-bold text-slate-800 mt-1">' + escapeHtml(app.name) + '</h3>' +
                                 (app.father ? '<p class="text-xs text-slate-500">পিতা: ' + escapeHtml(app.father) + '</p>' : '') +
                             '</div>' +
@@ -2304,19 +2680,14 @@
                             '</span>' +
                         '</div>' +
 
+                        pubCustomRows +
                         pdfDownloadBlock +
                     '</div>';
                 }).join('');
             };
 
             // ==================== DASHBOARD RENDERING & REAL-TIME SEARCH ====================
-            var CATEGORIES = [
-                { key: 'all', label: 'সকল সেবা', icon: 'fa-layer-group', color: 'text-bdgreen-700 bg-emerald-50', activeRing: 'ring-2 ring-bdgreen-700 bg-emerald-50/70 border-bdgreen-600', span: 'col-span-2 sm:col-span-1' },
-                { key: 'জন্মনিবন্ধন', label: 'জন্মনিবন্ধন', icon: 'fa-baby', color: 'text-sky-600 bg-sky-50', activeRing: 'ring-2 ring-sky-600 bg-sky-50/70 border-sky-500', span: '' },
-                { key: 'মৃত্যু নিবন্ধন', label: 'মৃত্যু নিবন্ধন', icon: 'fa-file-signature', color: 'text-indigo-600 bg-indigo-50', activeRing: 'ring-2 ring-indigo-600 bg-indigo-50/70 border-indigo-500', span: '' },
-                { key: 'শিশুকার্ড', label: 'শিশুকার্ড', icon: 'fa-id-badge', color: 'text-amber-600 bg-amber-50', activeRing: 'ring-2 ring-amber-600 bg-amber-50/70 border-amber-500', span: '' },
-                { key: 'মাতৃকালীন আবেদন', label: 'মাতৃকালীন আবেদন', icon: 'fa-person-pregnant', color: 'text-rose-600 bg-rose-50', activeRing: 'ring-2 ring-rose-600 bg-rose-50/70 border-rose-500', span: '' }
-            ];
+            // Dynamic categories & folders come from siteConfig (Site Control)
 
             window.handleAdminSearchInput = function () {
                 var inp = byId('adminSearchInput');
@@ -2343,10 +2714,17 @@
             };
 
             function renderDashboard() {
-                var apps = getApplicationsArray();
-                var total = apps.length;
+                var allApps = getApplicationsArray();
+                var visFolders = (siteConfig.folders || []).filter(function (f) { return f.visible !== false; });
+                if (activeFolderId !== 'all' && !visFolders.some(function (f) { return f.id === activeFolderId; })) {
+                    activeFolderId = 'all';
+                }
+                var folderAllowed = activeFolderId === 'all' ? null : getFolderCatKeysMap(activeFolderId);
+                var statApps = folderAllowed ? allApps.filter(function (a) { return !!folderAllowed[a.category]; }) : allApps;
+
+                var total = statApps.length;
                 var delivered = 0, pending = 0, totalPaid = 0, totalDue = 0;
-                apps.forEach(function (a) {
+                statApps.forEach(function (a) {
                     if (a.status === 'ডেলিভারি সম্পন্ন') delivered++;
                     else pending++;
                     var fee = Number(a.fee) || 0;
@@ -2360,34 +2738,121 @@
                 byId('statPaid').textContent = '৳' + toBnDigits(totalPaid);
                 byId('statDue').textContent = '৳' + toBnDigits(totalDue);
 
+                var statsNote = byId('statsFolderNote');
+                if (statsNote) {
+                    if (activeFolderId !== 'all') {
+                        var activeFldObj = visFolders.find(function (f) { return f.id === activeFolderId; });
+                        statsNote.className = 'text-xs font-bold text-bdgreen-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5 inline-flex items-center gap-1.5';
+                        statsNote.innerHTML = '<i class="fa-solid fa-folder-open"></i><span>হিসাব দেখাচ্ছে ফোল্ডার: ' + escapeHtml(activeFldObj ? activeFldObj.label : '') + '</span>';
+                    } else {
+                        statsNote.className = 'hidden';
+                        statsNote.innerHTML = '';
+                    }
+                }
+
+                // Dynamic Folder Bar (safe event delegation)
+                var folderBar = byId('scFolderBar');
+                if (folderBar) {
+                    if (!folderBar.dataset.bound) {
+                        folderBar.dataset.bound = '1';
+                        folderBar.addEventListener('click', function (e) {
+                            var btn = e.target.closest('button[data-sc-folder]');
+                            if (!btn) return;
+                            var targetFid = btn.getAttribute('data-sc-folder') || 'all';
+                            window.setFolderFilter(targetFid);
+                        });
+                    }
+                    if (visFolders.length > 0 || canManageSiteControl()) {
+                        var fHtml = '';
+                        if (visFolders.length > 0) {
+                            fHtml += '<button type="button" data-sc-folder="all" class="px-3 py-1.5 rounded-xl text-xs font-bold border inline-flex items-center gap-1.5 transition-all ' +
+                                (activeFolderId === 'all' ? 'bg-slate-800 text-white border-slate-800 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50') + '">' +
+                                '<i class="fa-solid fa-layer-group"></i><span>সব ফোল্ডার</span>' +
+                                '<span class="px-1.5 rounded-full text-[10px] ' + (activeFolderId === 'all' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700') + '">' + toBnDigits(allApps.length) + '</span></button>';
+
+                            visFolders.forEach(function (f) {
+                                var fMap = getFolderCatKeysMap(f.id);
+                                var cnt = allApps.filter(function (a) { return !!fMap[a.category]; }).length;
+                                var act = activeFolderId === f.id;
+                                fHtml += '<button type="button" data-sc-folder="' + escapeHtml(f.id) + '" class="px-3 py-1.5 rounded-xl text-xs font-bold border inline-flex items-center gap-1.5 transition-all ' +
+                                    (act ? 'bg-bdgreen-700 text-white border-bdgreen-700 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50') + '">' +
+                                    '<i class="fa-solid ' + escapeHtml(f.icon || 'fa-folder') + '"></i><span>' + escapeHtml(f.label) + '</span>' +
+                                    '<span class="px-1.5 rounded-full text-[10px] ' + (act ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700') + '">' + toBnDigits(cnt) + '</span></button>';
+                            });
+                        }
+                        if (canManageSiteControl()) {
+                            fHtml += '<button type="button" onclick="openSiteControlModal()" class="ml-auto px-3 py-1.5 rounded-xl text-xs font-bold border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-800 inline-flex items-center gap-1.5 transition-all">' +
+                                '<i class="fa-solid fa-sliders"></i><span>সাইট কন্ট্রোল / + যোগ</span></button>';
+                        }
+                        folderBar.innerHTML = fHtml;
+                        folderBar.className = 'flex flex-wrap items-center gap-2';
+                    } else {
+                        folderBar.innerHTML = '';
+                        folderBar.className = 'hidden flex-wrap items-center gap-2';
+                    }
+                }
+
+                // Dynamic Category Grid (safe event delegation — works even with quotes/special chars)
                 var grid = byId('categoryCardGrid');
                 if (grid) {
-                    grid.innerHTML = CATEGORIES.map(function (cat) {
-                        var count = cat.key === 'all' ? total : apps.filter(function (a) { return a.category === cat.key; }).length;
+                    if (!grid.dataset.bound) {
+                        grid.dataset.bound = '1';
+                        grid.addEventListener('click', function (e) {
+                            var btn = e.target.closest('button[data-sc-cat]');
+                            if (!btn) return;
+                            window.setCategoryFilter(btn.getAttribute('data-sc-cat'));
+                        });
+                    }
+                    var visCats = (siteConfig.categories || []).filter(function (c) {
+                        if (c.visible === false) return false;
+                        if (activeFolderId !== 'all' && c.folderId !== activeFolderId) return false;
+                        return true;
+                    });
+                    var cardsHtml = '<button type="button" data-sc-cat="all" class="col-span-2 sm:col-span-1 flex items-center justify-between gap-2 p-3 rounded-2xl border text-left transition-all ' +
+                        (activeCategory === 'all' ? 'ring-2 ring-bdgreen-700 bg-emerald-50/70 border-bdgreen-600' : 'bg-white border-slate-200/80 hover:border-slate-300') + '">' +
+                        '<div class="flex items-center gap-2.5 min-w-0">' +
+                            '<span class="w-9 h-9 rounded-xl flex items-center justify-center text-sm shrink-0 text-bdgreen-700 bg-emerald-50"><i class="fa-solid fa-layer-group"></i></span>' +
+                            '<span class="text-xs sm:text-sm font-bold text-slate-800 leading-tight truncate">' + (activeFolderId === 'all' ? 'সকল সেবা' : 'ফোল্ডারের সব') + '</span>' +
+                        '</div>' +
+                        '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 shrink-0">' + toBnDigits(total) + '</span>' +
+                    '</button>';
+
+                    visCats.forEach(function (cat) {
+                        var clr = getScColor(cat.color);
+                        var count = allApps.filter(function (a) { return a.category === cat.key; }).length;
                         var isAct = activeCategory === cat.key;
-                        return '<button type="button" onclick="setCategoryFilter(\'' + cat.key + '\')" class="' + cat.span + ' flex items-center justify-between gap-2 p-3 rounded-2xl border text-left transition-all ' + (isAct ? cat.activeRing : 'bg-white border-slate-200/80 hover:border-slate-300') + '">' +
+                        cardsHtml += '<button type="button" data-sc-cat="' + escapeHtml(cat.key) + '" class="flex items-center justify-between gap-2 p-3 rounded-2xl border text-left transition-all ' + (isAct ? clr.activeRing : 'bg-white border-slate-200/80 hover:border-slate-300') + '">' +
                             '<div class="flex items-center gap-2.5 min-w-0">' +
-                                '<span class="w-9 h-9 rounded-xl flex items-center justify-center text-sm shrink-0 ' + cat.color + '"><i class="fa-solid ' + cat.icon + '"></i></span>' +
-                                '<span class="text-xs sm:text-sm font-bold text-slate-800 leading-tight truncate">' + cat.label + '</span>' +
+                                '<span class="w-9 h-9 rounded-xl flex items-center justify-center text-sm shrink-0 ' + clr.badge + '"><i class="fa-solid ' + escapeHtml(cat.icon || 'fa-folder') + '"></i></span>' +
+                                '<span class="text-xs sm:text-sm font-bold text-slate-800 leading-tight truncate">' + escapeHtml(cat.label || cat.key) + '</span>' +
                             '</div>' +
                             '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 shrink-0">' + toBnDigits(count) + '</span>' +
                         '</button>';
-                    }).join('');
+                    });
+                    grid.innerHTML = cardsHtml;
                 }
 
                 ['all', 'due', 'paid'].forEach(function (k) {
                     var btn = byId(k === 'all' ? 'payFilterAll' : (k === 'due' ? 'payFilterDue' : 'payFilterPaid'));
                     if (!btn) return;
                     btn.className = activePaymentFilter === k
-                        ? 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-bdgreen-700 text-white shadow-xs transition-all'
+                        ? 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-bdgreen-700 text-white shadow-sm transition-all'
                         : 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all';
                 });
 
                 window.renderApplications();
             }
 
+            window.setFolderFilter = function (fid) {
+                activeFolderId = fid || 'all';
+                if (activeFolderId !== 'all' && activeCategory !== 'all') {
+                    var allowed = getFolderCatKeysMap(activeFolderId);
+                    if (!allowed[activeCategory]) activeCategory = 'all';
+                }
+                renderDashboard();
+            };
             window.setCategoryFilter = function (cat) {
-                activeCategory = cat;
+                activeCategory = cat || 'all';
                 renderDashboard();
             };
             window.setPaymentFilter = function (pf) {
@@ -2404,7 +2869,9 @@
                 var q = toEnDigits(rawQuery).trim().toLowerCase();
                 var allApps = getApplicationsArray();
 
+                var folderAllowedMap = (activeFolderId !== 'all' && activeCategory === 'all') ? getFolderCatKeysMap(activeFolderId) : null;
                 var filtered = allApps.filter(function (a) {
+                    if (folderAllowedMap && !folderAllowedMap[a.category]) return false;
                     if (activeCategory !== 'all' && a.category !== activeCategory) return false;
                     var fee = Number(a.fee) || 0;
                     var paid = Number(a.paid) || 0;
@@ -2412,7 +2879,8 @@
                     if (activePaymentFilter === 'due' && due <= 0) return false;
                     if (activePaymentFilter === 'paid' && due > 0) return false;
                     if (q) {
-                        var hay = [a.appNo, a.name, a.father, a.mobile]
+                        var cfText = (a.customFields && typeof a.customFields === 'object') ? Object.values(a.customFields).join(' ') : '';
+                        var hay = [a.appNo, a.name, a.father, a.mobile, getCategoryLabel(a.category), a.note, cfText]
                             .map(function (v) { return toEnDigits(v || '').toLowerCase(); })
                             .join(' ');
                         if (hay.indexOf(q) === -1) return false;
@@ -2464,11 +2932,36 @@
                           '</div>'
                         : '';
 
-                    return '<div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 space-y-3">' +
+                    var customChipsHtml = '';
+                    if (a.customFields && siteConfig.customFields.length > 0) {
+                        var ccArr = [];
+                        siteConfig.customFields.forEach(function (f) {
+                            if (f.showOnCard === false) return;
+                            if (f.categoryKey !== '__all__' && f.categoryKey !== a.category) return;
+                            var dv = formatCustomFieldDisplay(f, a.customFields[f.id]);
+                            if (dv) {
+                                ccArr.push('<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-purple-50 border border-purple-200 text-[11px] font-semibold text-purple-900">' +
+                                    '<span class="text-purple-600">' + escapeHtml(f.label) + ':</span> ' + escapeHtml(dv) + '</span>');
+                            }
+                        });
+                        if (ccArr.length > 0) customChipsHtml = '<div class="flex flex-wrap gap-1.5 pt-0.5">' + ccArr.join('') + '</div>';
+                    }
+                    var customActionsHtml = (siteConfig.cardActions || []).map(function (act) {
+                        if (act.categoryKey !== '__all__' && act.categoryKey !== a.category) return '';
+                        var rawUrl = String(act.url || '')
+                            .replace(/\{appNo\}/g, encodeURIComponent(a.appNo || ''))
+                            .replace(/\{mobile\}/g, encodeURIComponent(a.mobile || ''))
+                            .replace(/\{name\}/g, encodeURIComponent(a.name || ''));
+                        var href = safeUrl(rawUrl);
+                        if (!href) return '';
+                        return '<a href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold inline-flex items-center gap-1"><i class="fa-solid ' + escapeHtml(act.icon || 'fa-link') + '"></i> ' + escapeHtml(act.label || 'লিংক') + '</a>';
+                    }).join('');
+
+                    return '<div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 space-y-3">' +
                         '<div class="flex flex-wrap items-start justify-between gap-2">' +
                             '<div class="min-w-0">' +
                                 '<div class="flex flex-wrap items-center gap-1.5 mb-1">' +
-                                    '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-bdgreen-700 border border-emerald-200">' + escapeHtml(a.category) + '</span>' +
+                                    '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-bdgreen-700 border border-emerald-200">' + escapeHtml(getCategoryLabel(a.category)) + '</span>' +
                                     '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ' + statusBadge + '">' + escapeHtml(a.status) + '</span>' +
                                 '</div>' +
                                 '<h3 class="text-base font-bold text-slate-800">' + escapeHtml(a.name) + '</h3>' +
@@ -2493,6 +2986,8 @@
                             '<span class="' + (due > 0 ? 'text-rose-600' : 'text-emerald-700') + '">' + (due > 0 ? 'বাকি: ৳' + toBnDigits(due) : 'পরিশোধিত') + '</span>' +
                         '</div>' +
 
+                        customChipsHtml +
+
                         inlinePdfBadge +
 
                         (a.updatedBy ? '<p class="text-[10px] text-slate-400">সর্বশেষ আপডেট: ' + escapeHtml(a.updatedBy) + '</p>' : '') +
@@ -2505,6 +3000,7 @@
                             (due > 0 ? '<button type="button" onclick="openPaymentModal(\'' + a.id + '\')" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold inline-flex items-center gap-1"><i class="fa-solid fa-bangladeshi-taka-sign"></i> টাকা জমা</button>' : '') +
                             (a.status === 'চলমান' ? '<button type="button" onclick="markReady(\'' + a.id + '\')" class="px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold inline-flex items-center gap-1"><i class="fa-solid fa-clipboard-check"></i> প্রস্তুত</button>' : '') +
                             (a.status !== 'ডেলিভারি সম্পন্ন' ? '<button type="button" onclick="markDelivered(\'' + a.id + '\')" class="px-3 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold inline-flex items-center gap-1"><i class="fa-solid fa-check"></i> ডেলিভারি</button>' : '') +
+                            customActionsHtml +
                             '<button type="button" onclick="openAppModal(\'' + a.id + '\')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold"><i class="fa-solid fa-pen"></i></button>' +
                             '<button type="button" onclick="deleteApplication(\'' + a.id + '\')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold"><i class="fa-solid fa-trash"></i></button>' +
                         '</div>' +
@@ -2531,9 +3027,149 @@
                 }
             };
 
+            function populateAppFormSelects(editingApp) {
+                var catSel = byId('appCategory');
+                if (catSel) {
+                    var keepCat = editingApp ? editingApp.category : '';
+                    var html = '';
+                    var hasKeep = false;
+                    siteConfig.categories.forEach(function (c) {
+                        if (c.visible === false && c.key !== keepCat) return;
+                        if (c.key === keepCat) hasKeep = true;
+                        html += '<option value="' + escapeHtml(c.key) + '">' + escapeHtml(c.label || c.key) + '</option>';
+                    });
+                    if (keepCat && !hasKeep) {
+                        html += '<option value="' + escapeHtml(keepCat) + '">' + escapeHtml(keepCat) + ' (পুরোনো)</option>';
+                    }
+                    catSel.innerHTML = html;
+                }
+                var stSel = byId('appStatus');
+                if (stSel) {
+                    var keepSt = editingApp ? editingApp.status : '';
+                    var allSt = getAllStatuses();
+                    if (keepSt && allSt.indexOf(keepSt) === -1) allSt.push(keepSt);
+                    stSel.innerHTML = allSt.map(function (st) {
+                        return '<option value="' + escapeHtml(st) + '">' + escapeHtml(st) + '</option>';
+                    }).join('');
+                }
+            }
+
+            function renderAppFormCustomFields(catKey, valuesMap) {
+                var wrap = byId('scDynamicFieldsWrap');
+                if (!wrap) return;
+                var fields = (siteConfig.customFields || []).filter(function (f) {
+                    return f.categoryKey === '__all__' || f.categoryKey === catKey;
+                });
+                if (fields.length === 0) {
+                    wrap.classList.add('hidden');
+                    wrap.innerHTML = '';
+                    return;
+                }
+                var vals = (valuesMap && typeof valuesMap === 'object') ? valuesMap : {};
+                var html = '<p class="text-xs font-bold text-purple-900 flex items-center gap-1.5"><i class="fa-solid fa-sliders"></i><span>অতিরিক্ত কাস্টম তথ্য</span></p>' +
+                    '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">';
+                fields.forEach(function (f) {
+                    var val = vals[f.id] != null ? vals[f.id] : '';
+                    var reqMark = f.required ? ' <span class="text-rose-600">*</span>' : '';
+                    var inpCls = 'w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/30';
+                    if (f.type === 'checkbox') {
+                        html += '<label class="sm:col-span-2 flex items-center gap-2.5 bg-white border border-slate-200 rounded-xl px-3 py-2.5 cursor-pointer">' +
+                            '<input type="checkbox" data-sc-field="' + escapeHtml(f.id) + '" ' + (val ? 'checked' : '') + ' class="w-4 h-4 accent-purple-600">' +
+                            '<span class="text-xs font-bold text-slate-800">' + escapeHtml(f.label) + reqMark + '</span></label>';
+                    } else if (f.type === 'select') {
+                        var opts = String(f.options || '').split(',').map(function (o) { return o.trim(); }).filter(Boolean);
+                        html += '<div><label class="block text-xs font-bold text-slate-700 mb-1">' + escapeHtml(f.label) + reqMark + '</label>' +
+                            '<select data-sc-field="' + escapeHtml(f.id) + '" class="' + inpCls + '"><option value="">নির্বাচন করুন...</option>' +
+                            opts.map(function (o) { return '<option value="' + escapeHtml(o) + '" ' + (String(val) === o ? 'selected' : '') + '>' + escapeHtml(o) + '</option>'; }).join('') +
+                            '</select></div>';
+                    } else if (f.type === 'textarea') {
+                        html += '<div class="sm:col-span-2"><label class="block text-xs font-bold text-slate-700 mb-1">' + escapeHtml(f.label) + reqMark + '</label>' +
+                            '<textarea rows="2" data-sc-field="' + escapeHtml(f.id) + '" placeholder="' + escapeHtml(f.placeholder || '') + '" class="' + inpCls + '">' + escapeHtml(val) + '</textarea></div>';
+                    } else {
+                        var itype = (f.type === 'number' || f.type === 'date') ? f.type : 'text';
+                        html += '<div><label class="block text-xs font-bold text-slate-700 mb-1">' + escapeHtml(f.label) + reqMark + '</label>' +
+                            '<input type="' + itype + '" data-sc-field="' + escapeHtml(f.id) + '" value="' + escapeHtml(val) + '" placeholder="' + escapeHtml(f.placeholder || '') + '" class="' + inpCls + '"></div>';
+                    }
+                });
+                html += '</div>';
+                wrap.innerHTML = html;
+                wrap.classList.remove('hidden');
+            }
+
+            function collectAppFormCustomFields(existing) {
+                var out = Object.assign({}, (existing && typeof existing === 'object') ? existing : {});
+                var wrap = byId('scDynamicFieldsWrap');
+                if (!wrap || wrap.classList.contains('hidden')) return out;
+                wrap.querySelectorAll('[data-sc-field]').forEach(function (el) {
+                    var fid = el.getAttribute('data-sc-field');
+                    if (!fid) return;
+                    if (el.type === 'checkbox') out[fid] = !!el.checked;
+                    else out[fid] = String(el.value || '').trim();
+                });
+                return out;
+            }
+
+            function validateAppFormCustomFields(catKey) {
+                var wrap = byId('scDynamicFieldsWrap');
+                if (!wrap || wrap.classList.contains('hidden')) return '';
+                var fields = (siteConfig.customFields || []).filter(function (f) {
+                    return f.required && (f.categoryKey === '__all__' || f.categoryKey === catKey);
+                });
+                for (var i = 0; i < fields.length; i++) {
+                    var f = fields[i];
+                    var el = null;
+                    wrap.querySelectorAll('[data-sc-field]').forEach(function (cand) {
+                        if (cand.getAttribute('data-sc-field') === f.id) el = cand;
+                    });
+                    if (!el) continue;
+                    if (el.type === 'checkbox' && !el.checked) return '"' + f.label + '" টিক দেওয়া আবশ্যক';
+                    if (el.type !== 'checkbox' && !String(el.value || '').trim()) return '"' + f.label + '" ঘরটি পূরণ করা আবশ্যক';
+                }
+                return '';
+            }
+
+            function applyDefaultFeeIfNew(catKey, isEdit) {
+                var feeEl = byId('appFee');
+                if (!feeEl || isEdit) return;
+                var curVal = Number(feeEl.value) || 0;
+                var isAuto = feeEl.dataset.scAutoFee === '1';
+                if (curVal === 0 || isAuto) {
+                    var cObj = getCategoryObj(catKey);
+                    var defFee = cObj ? (Number(cObj.defaultFee) || 0) : 0;
+                    feeEl.value = defFee;
+                    feeEl.dataset.scAutoFee = defFee > 0 ? '1' : '0';
+                    window.updateFormDue();
+                }
+            }
+
+            function bindAppFormDynamicEvents() {
+                var feeEl = byId('appFee');
+                if (feeEl && !feeEl.dataset.scFeeBound) {
+                    feeEl.dataset.scFeeBound = '1';
+                    feeEl.addEventListener('input', function () {
+                        feeEl.dataset.scAutoFee = '0';
+                    });
+                }
+                var catSel = byId('appCategory');
+                if (catSel && !catSel.dataset.scCatBound) {
+                    catSel.dataset.scCatBound = '1';
+                    catSel.addEventListener('change', function () {
+                        var curEditId = byId('editAppId') ? byId('editAppId').value : '';
+                        var curApp = (curEditId && applicationsMap[curEditId]) ? applicationsMap[curEditId] : null;
+                        var mergedVals = collectAppFormCustomFields(curApp ? curApp.customFields : {});
+                        renderAppFormCustomFields(catSel.value, mergedVals);
+                        applyDefaultFeeIfNew(catSel.value, !!curEditId);
+                    });
+                }
+            }
+
             window.openAppModal = function (id) {
                 var modal = byId('appModal');
                 if (!modal) return;
+                var editingApp = (id && applicationsMap[id]) ? applicationsMap[id] : null;
+                populateAppFormSelects(editingApp);
+                bindAppFormDynamicEvents();
+                if (byId('appFee')) byId('appFee').dataset.scAutoFee = '0';
                 var maxMb = Number(upSettings.pdfMaxMb) === 1 ? 1 : 2;
                 var defDays = Number(upSettings.pdfRetentionDays) === 60 ? '60' : '30';
                 if (byId('appFormPdfLabel')) {
@@ -2571,7 +3207,19 @@
                 } else {
                     byId('appModalTitle').textContent = 'নতুন আবেদন যোগ করুন';
                     byId('editAppId').value = '';
-                    byId('appCategory').value = 'জন্মনিবন্ধন';
+                    var catSelectEl = byId('appCategory');
+                    if (catSelectEl && catSelectEl.options.length > 0) {
+                        var defaultCat = '';
+                        if (activeCategory !== 'all' && Array.prototype.some.call(catSelectEl.options, function (o) { return o.value === activeCategory; })) {
+                            defaultCat = activeCategory;
+                        } else if (activeFolderId !== 'all') {
+                            var fMapNew = getFolderCatKeysMap(activeFolderId);
+                            for (var oi = 0; oi < catSelectEl.options.length; oi++) {
+                                if (fMapNew[catSelectEl.options[oi].value]) { defaultCat = catSelectEl.options[oi].value; break; }
+                            }
+                        }
+                        catSelectEl.value = defaultCat || catSelectEl.options[0].value;
+                    }
                     byId('appNo').value = '';
                     byId('appName').value = '';
                     byId('appFather').value = '';
@@ -2583,6 +3231,12 @@
                     byId('appPaid').value = 0;
                     byId('appNote').value = '';
                     if (byId('appFormExistingPdfNote')) byId('appFormExistingPdfNote').classList.add('hidden');
+                }
+                if (editingApp) {
+                    renderAppFormCustomFields(byId('appCategory').value, editingApp.customFields || {});
+                } else {
+                    applyDefaultFeeIfNew(byId('appCategory').value, false);
+                    renderAppFormCustomFields(byId('appCategory').value, {});
                 }
                 window.updateFormDue();
                 modal.classList.remove('hidden');
@@ -2633,6 +3287,14 @@
                 var id = editId || ('app_' + Date.now() + '_' + Math.floor(Math.random() * 1000));
                 var existingApp = (editId && applicationsMap[editId]) ? applicationsMap[editId] : null;
 
+                var cfErr = validateAppFormCustomFields(byId('appCategory').value);
+                if (cfErr) {
+                    if (btn) { btn.disabled = false; btn.textContent = 'সংরক্ষণ করুন'; }
+                    showToast(cfErr, 'error');
+                    return;
+                }
+                var collectedCustomFields = collectAppFormCustomFields(existingApp ? existingApp.customFields : {});
+
                 var fields = {
                     id: id,
                     category: byId('appCategory').value,
@@ -2649,6 +3311,9 @@
                     updatedAt: nowIso,
                     updatedBy: actor
                 };
+                if (Object.keys(collectedCustomFields).length > 0) {
+                    fields.customFields = collectedCustomFields;
+                }
 
                 try {
                     if (pdfFile) {
@@ -2970,6 +3635,23 @@
                     : (paid > 0 ? 'bg-amber-50 text-amber-800 border-amber-300' : 'bg-rose-50 text-rose-700 border-rose-300');
 
                 var grid2Cls = isPos ? 'grid-cols-1 gap-1' : 'grid-cols-2 gap-2';
+                var receiptCustomBox = '';
+                if (a.customFields && siteConfig.customFields.length > 0) {
+                    var rArr = [];
+                    siteConfig.customFields.forEach(function (f) {
+                        if (!f.showOnReceipt) return;
+                        if (f.categoryKey !== '__all__' && f.categoryKey !== a.category) return;
+                        var dv = formatCustomFieldDisplay(f, a.customFields[f.id]);
+                        if (dv) {
+                            rArr.push('<div class="flex justify-between items-baseline text-[11px] py-0.5 border-b border-dashed border-slate-200 last:border-0">' +
+                                '<span class="text-slate-500">' + escapeHtml(f.label) + ':</span>' +
+                                '<strong class="text-slate-900 text-right">' + escapeHtml(dv) + '</strong></div>');
+                        }
+                    });
+                    if (rArr.length > 0) {
+                        receiptCustomBox = '<div class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">' + rArr.join('') + '</div>';
+                    }
+                }
 
                 area.innerHTML =
                     '<div class="h-1.5 w-full bg-bdgreen-800"></div>' +
@@ -2979,7 +3661,7 @@
                     '</div>' +
                     '<div class="relative z-10 ' + innerPad + ' space-y-2.5">' +
                         '<div class="text-center border-b border-slate-200 pb-3">' +
-                            '<div class="' + logoSizeCls + ' mx-auto mb-1.5 rounded-full overflow-hidden shadow-xs">' + getLogoHtml() + '</div>' +
+                            '<div class="' + logoSizeCls + ' mx-auto mb-1.5 rounded-full overflow-hidden shadow-sm">' + getLogoHtml() + '</div>' +
                             '<p class="text-[10.5px] font-bold tracking-wide text-bdgreen-700 leading-snug">গণপ্রজাতন্ত্রী বাংলাদেশ সরকার</p>' +
                             '<h2 class="' + titleCls + ' font-bold text-slate-900 mt-0.5 leading-snug">' + escapeHtml(upSettings.name) + '</h2>' +
                             '<p class="text-[11.5px] font-semibold text-bdgreen-800 mt-0.5 leading-snug">' + escapeHtml(upSettings.subtitle) + '</p>' +
@@ -3007,7 +3689,7 @@
                                 : '') +
                             '<div class="grid ' + grid2Cls + ' border-b border-dashed border-slate-200 pb-1.5">' +
                                 '<div class="flex justify-between sm:block"><span class="text-slate-500 text-[10px] block">মোবাইল নম্বর</span><strong class="font-mono text-slate-900">' + escapeHtml(a.mobile) + '</strong></div>' +
-                                '<div class="flex justify-between sm:block sm:text-right"><span class="text-slate-500 text-[10px] block">সেবার ধরন</span><strong class="text-bdgreen-800">' + escapeHtml(a.category) + '</strong></div>' +
+                                '<div class="flex justify-between sm:block sm:text-right"><span class="text-slate-500 text-[10px] block">সেবার ধরন</span><strong class="text-bdgreen-800">' + escapeHtml(getCategoryLabel(a.category)) + '</strong></div>' +
                             '</div>' +
                             '<div class="grid ' + grid2Cls + ' bg-slate-50 border border-slate-200/80 rounded-lg px-2.5 py-1.5">' +
                                 '<div class="flex justify-between sm:block"><span class="text-slate-500 text-[10px] block">গ্রহণ তারিখ</span><strong class="text-slate-800">' + formatDateBn(a.receivedDate) + '</strong></div>' +
@@ -3043,6 +3725,8 @@
                         '<div class="receipt-status-box rounded-lg border font-bold text-[11px] ' + payStatusCls + '">' +
                             payStatusText +
                         '</div>' +
+
+                        receiptCustomBox +
 
                         '<div class="flex items-end justify-between text-[10.5px]" style="margin-top:' + sigMarginTop + ';">' +
                             '<div class="receipt-sig-col">' +
@@ -3263,7 +3947,7 @@
                 }
 
                 byId('smsRecipientName').textContent = app.name;
-                byId('smsRecipientInfo').textContent = app.category + ' • নং: ' + app.appNo;
+                byId('smsRecipientInfo').textContent = getCategoryLabel(app.category) + ' • নং: ' + app.appNo;
                 byId('smsRecipientPhone').textContent = app.mobile;
                 if (byId('smsCustomReadyDate')) {
                     byId('smsCustomReadyDate').value = app.deliveryDate || todayIso();
@@ -3312,21 +3996,34 @@
                 var a = currentSmsApp;
                 var due = Math.max(0, (Number(a.fee) || 0) - (Number(a.paid) || 0));
                 var council = upSettings.name || DEFAULT_SETTINGS.name;
-                var phrases = getCategorySmsPhrases(a.category);
+                var catDisplay = getCategoryLabel(a.category);
+                var catObj = getCategoryObj(a.category);
+                var phrases = getCategorySmsPhrases(catDisplay);
                 var msg = '';
+                var selectedDateIso = (byId('smsCustomReadyDate') && byId('smsCustomReadyDate').value) ? byId('smsCustomReadyDate').value : (a.deliveryDate || todayIso());
+                var todayBnDash = toBnDigits(formatDateDashEn(todayIso()));
+                var readyBnDash = toBnDigits(formatDateDashEn(selectedDateIso));
 
-                if (type === 'received') {
-                    var todayBnDash = toBnDigits(formatDateDashEn(todayIso()));
+                var tplKeyMap = { received: 'smsReceived', ready: 'smsReady', delivered: 'smsDelivered', due: 'smsDue' };
+                var customTpl = (catObj && catObj[tplKeyMap[type]]) ? String(catObj[tplKeyMap[type]]).trim() : '';
+
+                if (customTpl) {
+                    msg = customTpl
+                        .replace(/\{name\}/g, a.name || '')
+                        .replace(/\{appNo\}/g, a.appNo || '')
+                        .replace(/\{category\}/g, catDisplay || '')
+                        .replace(/\{date\}/g, type === 'received' ? todayBnDash : readyBnDash)
+                        .replace(/\{due\}/g, toBnDigits(due))
+                        .replace(/\{council\}/g, council);
+                } else if (type === 'received') {
                     msg = 'আসসালামু আলাইকুম, ' + a.name + '। আপনার ' + phrases.possessive + ' আবেদনটি আজ ' + todayBnDash + ' তারিখে গ্রহণ করা হয়েছে। পরবর্তী আপডেট SMS-এর মাধ্যমে জানানো হবে। ধন্যবাদ।';
                 } else if (type === 'ready') {
-                    var selectedDateIso = (byId('smsCustomReadyDate') && byId('smsCustomReadyDate').value) ? byId('smsCustomReadyDate').value : (a.deliveryDate || todayIso());
-                    var formattedCustomDate = formatDateDashEn(selectedDateIso);
                     var readyDocPhrase = (String(a.category || '').trim() === 'শিশুকার্ড') ? 'শিশুকার্ডের আবেদনটি' : phrases.doc;
-                    msg = 'আসসালামু আলাইকুম ' + a.name + ', আপনার "' + a.category + '" (নং: ' + a.appNo + ') ডেলিভারির জন্য প্রস্তুত। অনুগ্রহ করে ' + formattedCustomDate + ' তারিখে ইউনিয়ন পরিষদ থেকে ' + readyDocPhrase + ' সংগ্রহ করুন। ধন্যবাদ।';
+                    msg = 'আসসালামু আলাইকুম ' + a.name + ', আপনার "' + catDisplay + '" (নং: ' + a.appNo + ') ডেলিভারির জন্য প্রস্তুত। অনুগ্রহ করে ' + readyBnDash + ' তারিখে ইউনিয়ন পরিষদ থেকে ' + readyDocPhrase + ' সংগ্রহ করুন। ধন্যবাদ।';
                 } else if (type === 'delivered') {
-                    msg = 'আসসালামু আলাইকুম ' + a.name + ', আপনার "' + a.category + '" (নং: ' + a.appNo + ') সফলভাবে ডেলিভারি সম্পন্ন হয়েছে। ' + council + '-এর সেবা গ্রহণের জন্য ধন্যবাদ।';
+                    msg = 'আসসালামু আলাইকুম ' + a.name + ', আপনার "' + catDisplay + '" (নং: ' + a.appNo + ') সফলভাবে ডেলিভারি সম্পন্ন হয়েছে। ' + council + '-এর সেবা গ্রহণের জন্য ধন্যবাদ।';
                 } else if (type === 'due') {
-                    msg = 'আসসালামু আলাইকুম ' + a.name + ', আপনার "' + a.category + '" (নং: ' + a.appNo + ')-এর বাবদ ৳' + toBnDigits(due) + ' ফি বাকি রয়েছে। অনুগ্রহ করে ' + council + ' ডিজিটাল সেন্টারে পরিশোধ করুন।';
+                    msg = 'আসসালামু আলাইকুম ' + a.name + ', আপনার "' + catDisplay + '" (নং: ' + a.appNo + ')-এর বাবদ ৳' + toBnDigits(due) + ' ফি বাকি রয়েছে। অনুগ্রহ করে ' + council + ' ডিজিটাল সেন্টারে পরিশোধ করুন।';
                 }
                 byId('smsMessageText').value = msg;
             };
@@ -3852,7 +4549,8 @@
                     settings: upSettings,
                     applications: applicationsMap,
                     recycle_bin: trashMap,
-                    admins: adminsMap
+                    admins: adminsMap,
+                    site_config: siteConfig
                 };
                 var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
                 var url = URL.createObjectURL(blob);
@@ -3911,9 +4609,18 @@
                             }
                         }
 
+                        if (parsed.site_config && typeof parsed.site_config === 'object') {
+                            var restoredSc = normalizeSiteConfig(parsed.site_config);
+                            restoredSc.updatedAt = Date.now();
+                            await fbRequest(DB_ROOT + '/site_config.json', 'PUT', restoredSc);
+                            siteConfig = restoredSc;
+                            scConfigDirty = false;
+                        }
+
                         ensureSuperAdminInMap();
                         saveLocalCache();
                         applyBranding();
+                        renderDrawerMenu();
                         renderDashboard();
                         updateSettingsCloudInfo();
                         showToast('ব্যাকআপ তথ্য নিরাপদে ক্লাউডে মার্জ ও রিস্টোর হয়েছে', 'success');
@@ -4097,6 +4804,774 @@
                     }
                 });
             };
+
+            // ==================== SITE CONTROL PANEL (A-TO-Z NATIVE) ====================
+            function renderScDirtyBanner() {
+                var b = byId('scDirtyBanner');
+                if (!b) return;
+                if (scConfigDirty) {
+                    b.className = 'px-3.5 py-2 bg-amber-50 border-b border-amber-200 text-[11px] font-bold text-amber-900 flex items-center justify-between gap-2 shrink-0';
+                    b.innerHTML = '<span><i class="fa-solid fa-triangle-exclamation mr-1"></i>কিছু পরিবর্তন এখনো ক্লাউডে সিঙ্ক হয়নি</span>' +
+                        '<button type="button" onclick="retrySaveSiteConfig()" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold shrink-0">পুনরায় সেভ করুন</button>';
+                } else {
+                    b.className = 'hidden';
+                    b.innerHTML = '';
+                }
+            }
+
+            async function persistSiteConfig(msg) {
+                siteConfig.updatedAt = Date.now();
+                scConfigDirty = true;
+                saveLocalCache();
+                applyBranding();
+                renderDrawerMenu();
+                if (activeView === 'admin') renderDashboard();
+                renderScDirtyBanner();
+                if (isModalOpen('scModal')) renderScBody();
+
+                try {
+                    await fbRequest(DB_ROOT + '/site_config.json', 'PUT', siteConfig);
+                    scConfigDirty = false;
+                    saveLocalCache();
+                    renderScDirtyBanner();
+                    showToast(msg || 'সাইট কন্ট্রোল ক্লাউডে সংরক্ষিত হয়েছে', 'success');
+                } catch (err) {
+                    var errMsg = (err && err.message) ? (' (' + err.message + ')') : '';
+                    showToast('লোকালি সেভ হয়েছে, ক্লাউড সিঙ্ক ব্যর্থ' + errMsg + '। "পুনরায় সেভ করুন" চাপুন।', 'error');
+                }
+            }
+
+            window.retrySaveSiteConfig = function () {
+                persistSiteConfig('সাইট কন্ট্রোল সফলভাবে ক্লাউডে সিঙ্ক হয়েছে');
+            };
+
+            function scrollScTop() {
+                var body = byId('scBody');
+                if (body) body.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            function buildScIconOptions(selected) {
+                return SC_ICONS.map(function (ic) {
+                    return '<option value="' + ic + '" ' + (ic === selected ? 'selected' : '') + '>' + ic.replace('fa-', '') + '</option>';
+                }).join('');
+            }
+
+            function buildScColorOptions(selected) {
+                return Object.keys(SC_COLORS).map(function (ck) {
+                    return '<option value="' + ck + '" ' + (ck === selected ? 'selected' : '') + '>' + SC_COLORS[ck].label + '</option>';
+                }).join('');
+            }
+
+            function buildScFolderOptions(selected, includeNone) {
+                var h = includeNone ? '<option value="">ফোল্ডার ছাড়া</option>' : '';
+                siteConfig.folders.forEach(function (f) {
+                    h += '<option value="' + escapeHtml(f.id) + '" ' + (f.id === selected ? 'selected' : '') + '>' + escapeHtml(f.label) + '</option>';
+                });
+                return h;
+            }
+
+            function buildScCatScopeOptions(selected) {
+                var h = '<option value="__all__" ' + (selected === '__all__' ? 'selected' : '') + '>সকল ক্যাটাগরি</option>';
+                siteConfig.categories.forEach(function (c) {
+                    h += '<option value="' + escapeHtml(c.key) + '" ' + (c.key === selected ? 'selected' : '') + '>' + escapeHtml(c.label || c.key) + '</option>';
+                });
+                return h;
+            }
+
+            window.openSiteControlModal = function () {
+                if (!canManageSiteControl()) {
+                    showToast('শুধুমাত্র অনুমোদিত অ্যাডমিন সাইট কন্ট্রোল ব্যবহার করতে পারবেন', 'error');
+                    return;
+                }
+                scEdit = { folderId: null, catKey: null, fieldId: null, actionId: null, drawerLinkId: null, publicLinkId: null };
+                var tabBar = byId('scTabBar');
+                if (tabBar && !tabBar.dataset.bound) {
+                    tabBar.dataset.bound = '1';
+                    tabBar.addEventListener('click', function (e) {
+                        var b = e.target.closest('button[data-sc-tab]');
+                        if (!b) return;
+                        scActiveTab = b.getAttribute('data-sc-tab');
+                        scEdit = { folderId: null, catKey: null, fieldId: null, actionId: null, drawerLinkId: null, publicLinkId: null };
+                        renderScTabs();
+                        renderScBody();
+                    });
+                }
+                renderScTabs();
+                renderScDirtyBanner();
+                renderScBody();
+                var modal = byId('scModal');
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                    pushBrowserState('modal_site_control');
+                    updateBackButtonState();
+                }
+            };
+
+            window.closeSiteControlModal = function () {
+                var modal = byId('scModal');
+                if (modal) {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }
+                updateBackButtonState();
+            };
+
+            function renderScTabs() {
+                var tabBar = byId('scTabBar');
+                if (!tabBar) return;
+                var tabs = [
+                    { key: 'folders', label: 'ফোল্ডার', icon: 'fa-folder-open' },
+                    { key: 'categories', label: 'ক্যাটাগরি', icon: 'fa-layer-group' },
+                    { key: 'options', label: 'কাস্টম অপশন', icon: 'fa-list-check' },
+                    { key: 'site', label: 'সাইট ও মেনু', icon: 'fa-gear' }
+                ];
+                tabBar.innerHTML = tabs.map(function (t) {
+                    var act = scActiveTab === t.key;
+                    return '<button type="button" data-sc-tab="' + t.key + '" class="py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold flex flex-col sm:flex-row items-center justify-center gap-1 transition-all ' +
+                        (act ? 'bg-bdgreen-700 text-white shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-50 border border-slate-200') + '">' +
+                        '<i class="fa-solid ' + t.icon + '"></i><span>' + t.label + '</span></button>';
+                }).join('');
+            }
+
+            function renderScBody() {
+                var body = byId('scBody');
+                if (!body) return;
+                if (scActiveTab === 'folders') renderScFoldersTab(body);
+                else if (scActiveTab === 'categories') renderScCategoriesTab(body);
+                else if (scActiveTab === 'options') renderScOptionsTab(body);
+                else renderScSiteTab(body);
+            }
+
+            // ---- TAB 1: FOLDERS ----
+            function renderScFoldersTab(body) {
+                var ef = scEdit.folderId ? siteConfig.folders.find(function (f) { return f.id === scEdit.folderId; }) : null;
+                body.innerHTML =
+                    '<form id="scFolderForm" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">' +
+                        '<div class="flex items-center justify-between">' +
+                            '<h4 class="text-sm font-bold text-slate-800">' + (ef ? 'ফোল্ডার এডিট করুন' : 'নতুন ফোল্ডার তৈরি করুন') + '</h4>' +
+                            (ef ? '<button type="button" id="scFldCancel" class="text-xs font-bold text-rose-600 hover:underline">বাতিল</button>' : '') +
+                        '</div>' +
+                        '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">' +
+                            '<div class="sm:col-span-3"><label class="block text-xs font-bold text-slate-700 mb-1">ফোল্ডারের নাম *</label>' +
+                            '<input id="scFldLabel" required value="' + escapeHtml(ef ? ef.label : '') + '" placeholder="যেমন: ভাতা ও সামাজিক সেবা" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm"></div>' +
+                            '<div><label class="block text-xs font-bold text-slate-700 mb-1">আইকন</label><select id="scFldIcon" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs">' + buildScIconOptions(ef ? ef.icon : 'fa-folder-open') + '</select></div>' +
+                            '<div><label class="block text-xs font-bold text-slate-700 mb-1">রঙ</label><select id="scFldColor" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs">' + buildScColorOptions(ef ? ef.color : 'emerald') + '</select></div>' +
+                            '<div class="flex items-end"><label class="flex items-center gap-2 text-xs font-bold text-slate-700 pb-2 cursor-pointer"><input type="checkbox" id="scFldVis" ' + (!ef || ef.visible !== false ? 'checked' : '') + ' class="w-4 h-4 accent-bdgreen-700">ড্যাশবোর্ডে দেখাবে</label></div>' +
+                        '</div>' +
+                        '<button type="submit" class="w-full py-2.5 rounded-xl bg-bdgreen-700 hover:bg-bdgreen-800 text-white font-bold text-xs sm:text-sm shadow-sm">' + (ef ? 'ফোল্ডার আপডেট করুন' : 'ফোল্ডার যোগ করুন') + '</button>' +
+                    '</form>' +
+                    '<div class="space-y-2">' +
+                        '<h4 class="text-sm font-bold text-slate-800">তৈরি করা ফোল্ডার তালিকা (' + toBnDigits(siteConfig.folders.length) + ')</h4>' +
+                        (siteConfig.folders.length === 0 ? '<p class="text-xs text-slate-400 text-center py-4">কোনো ফোল্ডার নেই।</p>' :
+                        siteConfig.folders.map(function (f, i) {
+                            var clr = getScColor(f.color);
+                            var catCnt = siteConfig.categories.filter(function (c) { return c.folderId === f.id; }).length;
+                            return '<div class="flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-white">' +
+                                '<div class="flex items-center gap-2.5 min-w-0">' +
+                                    '<span class="w-9 h-9 rounded-xl flex items-center justify-center text-sm shrink-0 ' + clr.badge + '"><i class="fa-solid ' + escapeHtml(f.icon || 'fa-folder') + '"></i></span>' +
+                                    '<div class="min-w-0"><p class="text-sm font-bold text-slate-800 truncate">' + escapeHtml(f.label) + (f.visible === false ? ' <span class="text-[10px] text-rose-500">(লুকানো)</span>' : '') + '</p>' +
+                                    '<p class="text-[11px] text-slate-500">' + toBnDigits(catCnt) + 'টি ক্যাটাগরি যুক্ত</p></div>' +
+                                '</div>' +
+                                '<div class="flex items-center gap-1 shrink-0">' +
+                                    '<button type="button" data-fld-mv="-1" data-idx="' + i + '" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs" title="উপরে নিন"><i class="fa-solid fa-arrow-up"></i></button>' +
+                                    '<button type="button" data-fld-mv="1" data-idx="' + i + '" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs" title="নিচে নিন"><i class="fa-solid fa-arrow-down"></i></button>' +
+                                    '<button type="button" data-fld-edit="' + escapeHtml(f.id) + '" class="w-7 h-7 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs" title="এডিট"><i class="fa-solid fa-pen"></i></button>' +
+                                    '<button type="button" data-fld-del="' + escapeHtml(f.id) + '" class="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs" title="ডিলিট"><i class="fa-solid fa-trash"></i></button>' +
+                                '</div></div>';
+                        }).join('')) +
+                    '</div>';
+
+                if (byId('scFldCancel')) byId('scFldCancel').onclick = function () { scEdit.folderId = null; renderScFoldersTab(body); };
+                byId('scFolderForm').onsubmit = function (e) {
+                    e.preventDefault();
+                    var lbl = byId('scFldLabel').value.trim();
+                    if (!lbl) return;
+                    var data = {
+                        id: ef ? ef.id : makeScId('fld'),
+                        label: lbl,
+                        icon: byId('scFldIcon').value,
+                        color: byId('scFldColor').value,
+                        visible: byId('scFldVis').checked
+                    };
+                    if (ef) {
+                        var idx = siteConfig.folders.findIndex(function (x) { return x.id === ef.id; });
+                        if (idx >= 0) siteConfig.folders[idx] = data;
+                    } else {
+                        siteConfig.folders.push(data);
+                    }
+                    scEdit.folderId = null;
+                    persistSiteConfig(ef ? 'ফোল্ডার আপডেট হয়েছে' : 'নতুন ফোল্ডার যোগ হয়েছে');
+                };
+                body.querySelectorAll('[data-fld-mv]').forEach(function (b) {
+                    b.onclick = function () {
+                        if (moveArrayItem(siteConfig.folders, Number(b.dataset.idx), Number(b.dataset.fldMv))) {
+                            persistSiteConfig('ফোল্ডারের ক্রম আপডেট হয়েছে');
+                        }
+                    };
+                });
+                body.querySelectorAll('[data-fld-edit]').forEach(function (b) {
+                    b.onclick = function () { scEdit.folderId = b.dataset.fldEdit; renderScFoldersTab(body); scrollScTop(); };
+                });
+                body.querySelectorAll('[data-fld-del]').forEach(function (b) {
+                    b.onclick = function () {
+                        var fid = b.dataset.fldDel;
+                        openConfirmModal('এই ফোল্ডারটি মুছে ফেলবেন? (ভেতরের ক্যাটাগরি ও আবেদনগুলো নিরাপদে থাকবে)', function () {
+                            siteConfig.folders = siteConfig.folders.filter(function (f) { return f.id !== fid; });
+                            siteConfig.categories.forEach(function (c) { if (c.folderId === fid) c.folderId = ''; });
+                            if (activeFolderId === fid) activeFolderId = 'all';
+                            persistSiteConfig('ফোল্ডার মুছে ফেলা হয়েছে');
+                        });
+                    };
+                });
+            }
+
+            // ---- TAB 2: CATEGORIES ----
+            function renderScCategoriesTab(body) {
+                var ec = scEdit.catKey ? siteConfig.categories.find(function (c) { return c.key === scEdit.catKey; }) : null;
+                body.innerHTML =
+                    '<form id="scCatForm" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">' +
+                        '<div class="flex items-center justify-between">' +
+                            '<h4 class="text-sm font-bold text-slate-800">' + (ec ? 'ক্যাটাগরি এডিট করুন' : 'নতুন ক্যাটাগরি / সেবা কার্ড যোগ করুন') + '</h4>' +
+                            (ec ? '<button type="button" id="scCatCancel" class="text-xs font-bold text-rose-600 hover:underline">বাতিল</button>' : '') +
+                        '</div>' +
+                        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">' +
+                            '<div><label class="block text-xs font-bold text-slate-700 mb-1">ক্যাটাগরির নাম *</label>' +
+                            '<input id="scCatLabel" required value="' + escapeHtml(ec ? ec.label : '') + '" placeholder="যেমন: ট্রেড লাইসেন্স / ওয়ারিশান" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm"></div>' +
+                            '<div><label class="block text-xs font-bold text-slate-700 mb-1">ফোল্ডার</label>' +
+                            '<select id="scCatFolder" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs">' + buildScFolderOptions(ec ? ec.folderId : '', true) + '</select></div>' +
+                            '<div><label class="block text-xs font-bold text-slate-700 mb-1">আইকন</label>' +
+                            '<select id="scCatIcon" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs">' + buildScIconOptions(ec ? ec.icon : 'fa-certificate') + '</select></div>' +
+                            '<div><label class="block text-xs font-bold text-slate-700 mb-1">রঙ</label>' +
+                            '<select id="scCatColor" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs">' + buildScColorOptions(ec ? ec.color : 'teal') + '</select></div>' +
+                            '<div><label class="block text-xs font-bold text-slate-700 mb-1">ডিফল্ট ফি (৳)</label>' +
+                            '<input type="number" min="0" id="scCatFee" value="' + escapeHtml(ec ? (ec.defaultFee || 0) : 0) + '" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm"></div>' +
+                            '<div><label class="block text-xs font-bold text-slate-700 mb-1">পাবলিক আবেদন লিংক (ঐচ্ছিক)</label>' +
+                            '<input id="scCatUrl" value="' + escapeHtml(ec ? (ec.publicUrl || '') : '') + '" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs"></div>' +
+                        '</div>' +
+                        '<div class="flex flex-wrap gap-4 pt-1">' +
+                            '<label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer"><input type="checkbox" id="scCatVis" ' + (!ec || ec.visible !== false ? 'checked' : '') + ' class="w-4 h-4 accent-bdgreen-700">ড্যাশবোর্ডে দেখাবে</label>' +
+                            '<label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer"><input type="checkbox" id="scCatPub" ' + (!ec || ec.showOnPublic !== false ? 'checked' : '') + ' class="w-4 h-4 accent-sky-600">জনগণের ভিউতে দেখাবে</label>' +
+                        '</div>' +
+                        '<details class="bg-white border border-slate-200 rounded-xl p-2.5">' +
+                            '<summary class="text-xs font-bold text-indigo-800 cursor-pointer">কাস্টম SMS টেমপ্লেট (ঐচ্ছিক — প্লেসহোল্ডার: {name}, {appNo}, {category}, {date}, {due}, {council})</summary>' +
+                            '<div class="space-y-2 mt-2.5">' +
+                                '<textarea id="scSmsRec" rows="2" placeholder="আবেদন গ্রহণ SMS..." class="w-full p-2 rounded-lg border border-slate-200 text-xs">' + escapeHtml(ec ? (ec.smsReceived || '') : '') + '</textarea>' +
+                                '<textarea id="scSmsRdy" rows="2" placeholder="ডেলিভারি প্রস্তুত SMS..." class="w-full p-2 rounded-lg border border-slate-200 text-xs">' + escapeHtml(ec ? (ec.smsReady || '') : '') + '</textarea>' +
+                                '<textarea id="scSmsDel" rows="2" placeholder="ডেলিভারি সম্পন্ন SMS..." class="w-full p-2 rounded-lg border border-slate-200 text-xs">' + escapeHtml(ec ? (ec.smsDelivered || '') : '') + '</textarea>' +
+                                '<textarea id="scSmsDue" rows="2" placeholder="বাকি ফি রিমাইন্ডার SMS..." class="w-full p-2 rounded-lg border border-slate-200 text-xs">' + escapeHtml(ec ? (ec.smsDue || '') : '') + '</textarea>' +
+                            '</div>' +
+                        '</details>' +
+                        '<button type="submit" class="w-full py-2.5 rounded-xl bg-bdgreen-700 hover:bg-bdgreen-800 text-white font-bold text-xs sm:text-sm shadow-sm">' + (ec ? 'ক্যাটাগরি আপডেট করুন' : 'ক্যাটাগরি যোগ করুন') + '</button>' +
+                    '</form>' +
+                    '<div class="space-y-2">' +
+                        '<h4 class="text-sm font-bold text-slate-800">ক্যাটাগরি তালিকা (' + toBnDigits(siteConfig.categories.length) + ')</h4>' +
+                        siteConfig.categories.map(function (c, i) {
+                            var clr = getScColor(c.color);
+                            var fld = siteConfig.folders.find(function (f) { return f.id === c.folderId; });
+                            var appCnt = getApplicationsArray().filter(function (a) { return a.category === c.key; }).length;
+                            return '<div class="flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-white">' +
+                                '<div class="flex items-center gap-2.5 min-w-0">' +
+                                    '<span class="w-9 h-9 rounded-xl flex items-center justify-center text-sm shrink-0 ' + clr.badge + '"><i class="fa-solid ' + escapeHtml(c.icon || 'fa-folder') + '"></i></span>' +
+                                    '<div class="min-w-0"><p class="text-sm font-bold text-slate-800 truncate">' + escapeHtml(c.label || c.key) + (c.visible === false ? ' <span class="text-[10px] text-rose-500">(লুকানো)</span>' : '') + '</p>' +
+                                    '<p class="text-[11px] text-slate-500 truncate">' + (fld ? escapeHtml(fld.label) : 'ফোল্ডার ছাড়া') + ' • ফি: ৳' + toBnDigits(c.defaultFee || 0) + ' • ' + toBnDigits(appCnt) + 'টি আবেদন</p></div>' +
+                                '</div>' +
+                                '<div class="flex items-center gap-1 shrink-0">' +
+                                    '<button type="button" data-cat-mv="-1" data-idx="' + i + '" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs"><i class="fa-solid fa-arrow-up"></i></button>' +
+                                    '<button type="button" data-cat-mv="1" data-idx="' + i + '" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs"><i class="fa-solid fa-arrow-down"></i></button>' +
+                                    '<button type="button" data-cat-edit="' + escapeHtml(c.key) + '" class="w-7 h-7 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs"><i class="fa-solid fa-pen"></i></button>' +
+                                    '<button type="button" data-cat-del="' + escapeHtml(c.key) + '" class="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs"><i class="fa-solid fa-trash"></i></button>' +
+                                '</div></div>';
+                        }).join('') +
+                    '</div>';
+
+                if (byId('scCatCancel')) byId('scCatCancel').onclick = function () { scEdit.catKey = null; renderScCategoriesTab(body); };
+                byId('scCatForm').onsubmit = function (e) {
+                    e.preventDefault();
+                    var lbl = byId('scCatLabel').value.trim();
+                    if (!lbl) return;
+                    var rawPubUrl = byId('scCatUrl').value.trim();
+                    if (rawPubUrl && !safeUrl(rawPubUrl)) {
+                        showToast('পাবলিক আবেদন লিংকে সঠিক https:// URL দিন অথবা খালি রাখুন', 'error');
+                        return;
+                    }
+                    var key = ec ? ec.key : lbl;
+                    if (!ec && siteConfig.categories.some(function (x) { return x.key === key; })) {
+                        showToast('এই নামের ক্যাটাগরি ইতিমধ্যে আছে!', 'error');
+                        return;
+                    }
+                    var data = {
+                        key: key,
+                        label: lbl,
+                        folderId: byId('scCatFolder').value,
+                        icon: byId('scCatIcon').value,
+                        color: byId('scCatColor').value,
+                        defaultFee: Math.max(0, Number(byId('scCatFee').value) || 0),
+                        publicUrl: rawPubUrl,
+                        visible: byId('scCatVis').checked,
+                        showOnPublic: byId('scCatPub').checked,
+                        smsReceived: byId('scSmsRec').value.trim(),
+                        smsReady: byId('scSmsRdy').value.trim(),
+                        smsDelivered: byId('scSmsDel').value.trim(),
+                        smsDue: byId('scSmsDue').value.trim()
+                    };
+                    if (ec) {
+                        var idx = siteConfig.categories.findIndex(function (x) { return x.key === ec.key; });
+                        if (idx >= 0) siteConfig.categories[idx] = data;
+                    } else {
+                        siteConfig.categories.push(data);
+                    }
+                    scEdit.catKey = null;
+                    persistSiteConfig(ec ? 'ক্যাটাগরি আপডেট হয়েছে' : 'নতুন ক্যাটাগরি যোগ হয়েছে');
+                };
+                body.querySelectorAll('[data-cat-mv]').forEach(function (b) {
+                    b.onclick = function () {
+                        if (moveArrayItem(siteConfig.categories, Number(b.dataset.idx), Number(b.dataset.catMv))) {
+                            persistSiteConfig('ক্যাটাগরির ক্রম আপডেট হয়েছে');
+                        }
+                    };
+                });
+                body.querySelectorAll('[data-cat-edit]').forEach(function (b) {
+                    b.onclick = function () { scEdit.catKey = b.dataset.catEdit; renderScCategoriesTab(body); scrollScTop(); };
+                });
+                body.querySelectorAll('[data-cat-del]').forEach(function (b) {
+                    b.onclick = function () {
+                        if (siteConfig.categories.length <= 1) {
+                            showToast('পোর্টালে অন্তত ১টি ক্যাটাগরি রাখতে হবে!', 'error');
+                            return;
+                        }
+                        var ck = b.dataset.catDel;
+                        openConfirmModal('এই ক্যাটাগরিটি মুছে ফেলবেন? (আগে সেভ করা আবেদনগুলো ফায়ারবেস থেকে মুছবে না)', function () {
+                            siteConfig.categories = siteConfig.categories.filter(function (c) { return c.key !== ck; });
+                            if (activeCategory === ck) activeCategory = 'all';
+                            persistSiteConfig('ক্যাটাগরি মুছে ফেলা হয়েছে');
+                        });
+                    };
+                });
+            }
+
+            // ---- TAB 3: CUSTOM OPTIONS, STATUSES & CARD BUTTONS ----
+            function renderScOptionsTab(body) {
+                var ef = scEdit.fieldId ? siteConfig.customFields.find(function (f) { return f.id === scEdit.fieldId; }) : null;
+                var ea = scEdit.actionId ? siteConfig.cardActions.find(function (a) { return a.id === scEdit.actionId; }) : null;
+                body.innerHTML =
+                    '<form id="scFieldForm" class="bg-purple-50/60 border border-purple-200 rounded-2xl p-4 space-y-3">' +
+                        '<div class="flex items-center justify-between">' +
+                            '<h4 class="text-sm font-bold text-purple-900">' + (ef ? 'কাস্টম ফিল্ড এডিট করুন' : 'নতুন কাস্টম ফিল্ড / অপশন যোগ করুন') + '</h4>' +
+                            (ef ? '<button type="button" id="scFldOptCancel" class="text-xs font-bold text-rose-600 hover:underline">বাতিল</button>' : '') +
+                        '</div>' +
+                        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">' +
+                            '<div><label class="block text-xs font-bold text-slate-700 mb-1">অপশনের নাম *</label>' +
+                            '<input id="scOptLabel" required value="' + escapeHtml(ef ? ef.label : '') + '" placeholder="যেমন: ওয়ার্ড নং / NID / ধরন" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm"></div>' +
+                            '<div><label class="block text-xs font-bold text-slate-700 mb-1">কোন ক্যাটাগরিতে দেখাবে</label>' +
+                            '<select id="scOptCat" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs">' + buildScCatScopeOptions(ef ? ef.categoryKey : '__all__') + '</select></div>' +
+                            '<div><label class="block text-xs font-bold text-slate-700 mb-1">ফিল্ডের ধরন</label>' +
+                            '<select id="scOptType" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs">' +
+                                [['text', 'টেক্সট (লেখা)'], ['number', 'সংখ্যা'], ['date', 'তারিখ'], ['select', 'ড্রপডাউন তালিকা'], ['checkbox', 'চেকবক্স (টিক)'], ['textarea', 'বড় বিবরণ']].map(function (o) {
+                                    return '<option value="' + o[0] + '" ' + ((ef ? ef.type : 'text') === o[0] ? 'selected' : '') + '>' + o[1] + '</option>';
+                                }).join('') +
+                            '</select></div>' +
+                            '<div><label class="block text-xs font-bold text-slate-700 mb-1">প্লেসহোল্ডার / হিন্ট</label>' +
+                            '<input id="scOptPh" value="' + escapeHtml(ef ? (ef.placeholder || '') : '') + '" placeholder="যেমন: ওয়ার্ড নং লিখুন" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs"></div>' +
+                            '<div id="scOptChoicesWrap" class="sm:col-span-2 ' + (ef && ef.type === 'select' ? '' : 'hidden') + '"><label class="block text-xs font-bold text-slate-700 mb-1">ড্রপডাউন অপশনসমূহ (কমা দিয়ে লিখুন) *</label>' +
+                            '<input id="scOptChoices" value="' + escapeHtml(ef ? (ef.options || '') : '') + '" placeholder="যেমন: নতুন, সংশোধন, প্রতিলিপি" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs"></div>' +
+                        '</div>' +
+                        '<div class="flex flex-wrap gap-3 pt-1 text-xs font-bold text-slate-700">' +
+                            '<label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="scOptReq" ' + (ef && ef.required ? 'checked' : '') + ' class="w-4 h-4 accent-rose-600">আবশ্যক (*)</label>' +
+                            '<label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="scOptCard" ' + (!ef || ef.showOnCard !== false ? 'checked' : '') + ' class="w-4 h-4 accent-bdgreen-700">কার্ডে দেখাবে</label>' +
+                            '<label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="scOptPub" ' + (ef && ef.showOnPublic ? 'checked' : '') + ' class="w-4 h-4 accent-sky-600">জনগণের ভিউতে</label>' +
+                            '<label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="scOptRcpt" ' + (ef && ef.showOnReceipt ? 'checked' : '') + ' class="w-4 h-4 accent-amber-600">রসিদে দেখাবে</label>' +
+                        '</div>' +
+                        '<button type="submit" class="w-full py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs sm:text-sm shadow-sm">' + (ef ? 'ফিল্ড আপডেট করুন' : 'কাস্টম ফিল্ড যোগ করুন') + '</button>' +
+                    '</form>' +
+                    '<div class="space-y-2">' +
+                        '<h4 class="text-sm font-bold text-slate-800">কাস্টম ফিল্ড তালিকা (' + toBnDigits(siteConfig.customFields.length) + ')</h4>' +
+                        (siteConfig.customFields.length === 0 ? '<p class="text-xs text-slate-400 text-center py-3">কোনো কাস্টম ফিল্ড নেই।</p>' :
+                        siteConfig.customFields.map(function (f, i) {
+                            return '<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-white">' +
+                                '<div class="min-w-0"><p class="text-xs sm:text-sm font-bold text-slate-800 truncate">' + escapeHtml(f.label) + (f.required ? ' <span class="text-rose-600">*</span>' : '') + '</p>' +
+                                '<p class="text-[11px] text-slate-500">' + escapeHtml(f.type) + ' • ' + (f.categoryKey === '__all__' ? 'সকল ক্যাটাগরি' : escapeHtml(getCategoryLabel(f.categoryKey))) + '</p></div>' +
+                                '<div class="flex items-center gap-1 shrink-0">' +
+                                    '<button type="button" data-opt-mv="-1" data-idx="' + i + '" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs"><i class="fa-solid fa-arrow-up"></i></button>' +
+                                    '<button type="button" data-opt-mv="1" data-idx="' + i + '" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs"><i class="fa-solid fa-arrow-down"></i></button>' +
+                                    '<button type="button" data-opt-edit="' + escapeHtml(f.id) + '" class="w-7 h-7 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs"><i class="fa-solid fa-pen"></i></button>' +
+                                    '<button type="button" data-opt-del="' + escapeHtml(f.id) + '" class="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs"><i class="fa-solid fa-trash"></i></button>' +
+                                '</div></div>';
+                        }).join('')) +
+                    '</div>' +
+
+                    '<div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">' +
+                        '<h4 class="text-sm font-bold text-slate-800">অতিরিক্ত আবেদনের স্ট্যাটাস অপশন</h4>' +
+                        '<form id="scStatusForm" class="flex gap-2">' +
+                            '<input id="scNewStatus" required placeholder="যেমন: অনুমোদনের অপেক্ষায়" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm">' +
+                            '<button type="submit" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shrink-0">যোগ করুন</button>' +
+                        '</form>' +
+                        '<div class="flex flex-wrap gap-1.5">' +
+                            DEFAULT_STATUSES.map(function (st) { return '<span class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">' + escapeHtml(st) + '</span>'; }).join('') +
+                            siteConfig.extraStatuses.map(function (st, i) {
+                                return '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-slate-300 text-slate-800 text-xs font-bold">' + escapeHtml(st) +
+                                    '<button type="button" data-st-del="' + i + '" class="text-rose-500 hover:text-rose-700"><i class="fa-solid fa-xmark"></i></button></span>';
+                            }).join('') +
+                        '</div>' +
+                    '</div>' +
+
+                    '<div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">' +
+                        '<div class="flex items-center justify-between">' +
+                            '<h4 class="text-sm font-bold text-slate-800">' + (ea ? 'কার্ড বাটন এডিট করুন' : 'কার্ডে কাস্টম কুইক বাটন / লিংক') + '</h4>' +
+                            (ea ? '<button type="button" id="scActCancel" class="text-xs font-bold text-rose-600 hover:underline">বাতিল</button>' : '') +
+                        '</div>' +
+                        '<form id="scActionForm" class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
+                            '<input id="scActLabel" required value="' + escapeHtml(ea ? ea.label : '') + '" placeholder="বাটনের নাম (যেমন: ভেরিফাই)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">' +
+                            '<select id="scActCat" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs">' + buildScCatScopeOptions(ea ? ea.categoryKey : '__all__') + '</select>' +
+                            '<input id="scActUrl" required value="' + escapeHtml(ea ? ea.url : '') + '" placeholder="https://example.com/?no={appNo}" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">' +
+                            '<select id="scActIcon" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs">' + buildScIconOptions(ea ? ea.icon : 'fa-link') + '</select>' +
+                            '<button type="submit" class="py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold">' + (ea ? 'আপডেট করুন' : 'বাটন যোগ করুন') + '</button>' +
+                        '</form>' +
+                        siteConfig.cardActions.map(function (a, i) {
+                            return '<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs">' +
+                                '<span class="font-bold text-slate-800 truncate"><i class="fa-solid ' + escapeHtml(a.icon || 'fa-link') + ' text-purple-600 mr-1.5"></i>' + escapeHtml(a.label) + ' <span class="text-slate-400 font-normal">(' + (a.categoryKey === '__all__' ? 'সব' : escapeHtml(getCategoryLabel(a.categoryKey))) + ')</span></span>' +
+                                '<div class="flex items-center gap-1 shrink-0">' +
+                                    '<button type="button" data-act-mv="-1" data-idx="' + i + '" class="w-6 h-6 rounded bg-slate-100 text-[10px]"><i class="fa-solid fa-arrow-up"></i></button>' +
+                                    '<button type="button" data-act-mv="1" data-idx="' + i + '" class="w-6 h-6 rounded bg-slate-100 text-[10px]"><i class="fa-solid fa-arrow-down"></i></button>' +
+                                    '<button type="button" data-act-edit="' + escapeHtml(a.id) + '" class="w-6 h-6 rounded bg-sky-50 text-sky-700 text-[10px]"><i class="fa-solid fa-pen"></i></button>' +
+                                    '<button type="button" data-act-del="' + i + '" class="w-6 h-6 rounded bg-rose-50 text-rose-600 text-[10px]"><i class="fa-solid fa-trash"></i></button>' +
+                                '</div></div>';
+                        }).join('') +
+                    '</div>';
+
+                byId('scOptType').onchange = function () {
+                    byId('scOptChoicesWrap').classList.toggle('hidden', byId('scOptType').value !== 'select');
+                };
+                if (byId('scFldOptCancel')) byId('scFldOptCancel').onclick = function () { scEdit.fieldId = null; renderScOptionsTab(body); };
+                if (byId('scActCancel')) byId('scActCancel').onclick = function () { scEdit.actionId = null; renderScOptionsTab(body); };
+
+                byId('scFieldForm').onsubmit = function (e) {
+                    e.preventDefault();
+                    var lbl = byId('scOptLabel').value.trim();
+                    if (!lbl) return;
+                    var ftype = byId('scOptType').value;
+                    var fchoices = byId('scOptChoices').value.trim();
+                    if (ftype === 'select' && !fchoices) {
+                        showToast('ড্রপডাউন তালিকার জন্য কমা দিয়ে অন্তত একটি অপশন লিখুন', 'error');
+                        return;
+                    }
+                    var data = {
+                        id: ef ? ef.id : makeScId('cf'),
+                        label: lbl,
+                        categoryKey: byId('scOptCat').value,
+                        type: ftype,
+                        placeholder: byId('scOptPh').value.trim(),
+                        options: fchoices,
+                        required: byId('scOptReq').checked,
+                        showOnCard: byId('scOptCard').checked,
+                        showOnPublic: byId('scOptPub').checked,
+                        showOnReceipt: byId('scOptRcpt').checked
+                    };
+                    if (ef) {
+                        var idx = siteConfig.customFields.findIndex(function (x) { return x.id === ef.id; });
+                        if (idx >= 0) siteConfig.customFields[idx] = data;
+                    } else {
+                        siteConfig.customFields.push(data);
+                    }
+                    scEdit.fieldId = null;
+                    persistSiteConfig(ef ? 'কাস্টম ফিল্ড আপডেট হয়েছে' : 'কাস্টম ফিল্ড সংরক্ষিত হয়েছে');
+                };
+                body.querySelectorAll('[data-opt-mv]').forEach(function (b) {
+                    b.onclick = function () {
+                        if (moveArrayItem(siteConfig.customFields, Number(b.dataset.idx), Number(b.dataset.optMv))) persistSiteConfig('ক্রম আপডেট হয়েছে');
+                    };
+                });
+                body.querySelectorAll('[data-opt-edit]').forEach(function (b) {
+                    b.onclick = function () { scEdit.fieldId = b.dataset.optEdit; renderScOptionsTab(body); scrollScTop(); };
+                });
+                body.querySelectorAll('[data-opt-del]').forEach(function (b) {
+                    b.onclick = function () {
+                        var fid = b.dataset.optDel;
+                        openConfirmModal('এই কাস্টম ফিল্ডটি মুছে ফেলবেন?', function () {
+                            siteConfig.customFields = siteConfig.customFields.filter(function (f) { return f.id !== fid; });
+                            persistSiteConfig('কাস্টম ফিল্ড মুছে ফেলা হয়েছে');
+                        });
+                    };
+                });
+
+                byId('scStatusForm').onsubmit = function (e) {
+                    e.preventDefault();
+                    var st = byId('scNewStatus').value.trim();
+                    if (!st) return;
+                    if (DEFAULT_STATUSES.indexOf(st) >= 0 || siteConfig.extraStatuses.indexOf(st) >= 0) {
+                        showToast('এই স্ট্যাটাসটি ইতিমধ্যে আছে!', 'error');
+                        return;
+                    }
+                    siteConfig.extraStatuses.push(st);
+                    persistSiteConfig('নতুন স্ট্যাটাস যোগ হয়েছে');
+                };
+                body.querySelectorAll('[data-st-del]').forEach(function (b) {
+                    b.onclick = function () {
+                        var idx = Number(b.dataset.stDel);
+                        var name = siteConfig.extraStatuses[idx] || '';
+                        openConfirmModal('"' + name + '" স্ট্যাটাসটি মুছে ফেলবেন?', function () {
+                            siteConfig.extraStatuses.splice(idx, 1);
+                            persistSiteConfig('স্ট্যাটাস মুছে ফেলা হয়েছে');
+                        });
+                    };
+                });
+
+                byId('scActionForm').onsubmit = function (e) {
+                    e.preventDefault();
+                    var rawUrl = byId('scActUrl').value.trim();
+                    if (!safeUrl(rawUrl)) {
+                        showToast('সঠিক https:// লিংক দিন', 'error');
+                        return;
+                    }
+                    var data = {
+                        id: ea ? ea.id : makeScId('act'),
+                        label: byId('scActLabel').value.trim(),
+                        categoryKey: byId('scActCat').value,
+                        url: rawUrl,
+                        icon: byId('scActIcon').value
+                    };
+                    if (ea) {
+                        var idx = siteConfig.cardActions.findIndex(function (x) { return x.id === ea.id; });
+                        if (idx >= 0) siteConfig.cardActions[idx] = data;
+                    } else {
+                        siteConfig.cardActions.push(data);
+                    }
+                    scEdit.actionId = null;
+                    persistSiteConfig(ea ? 'কার্ড বাটন আপডেট হয়েছে' : 'কার্ড বাটন যোগ হয়েছে');
+                };
+                body.querySelectorAll('[data-act-mv]').forEach(function (b) {
+                    b.onclick = function () {
+                        if (moveArrayItem(siteConfig.cardActions, Number(b.dataset.idx), Number(b.dataset.actMv))) persistSiteConfig('ক্রম আপডেট হয়েছে');
+                    };
+                });
+                body.querySelectorAll('[data-act-edit]').forEach(function (b) {
+                    b.onclick = function () { scEdit.actionId = b.dataset.actEdit; renderScOptionsTab(body); };
+                });
+                body.querySelectorAll('[data-act-del]').forEach(function (b) {
+                    b.onclick = function () {
+                        siteConfig.cardActions.splice(Number(b.dataset.actDel), 1);
+                        persistSiteConfig('কার্ড বাটন মুছে ফেলা হয়েছে');
+                    };
+                });
+            }
+
+            // ---- TAB 4: SITE, MENU, LINKS & BACKUP ----
+            function renderScSiteTab(body) {
+                var st = siteConfig.settings || {};
+                var isSuper = currentAdmin && (currentAdmin.role === 'super_admin' || currentAdmin.id === SUPER_ADMIN_DEF.id);
+                var edl = scEdit.drawerLinkId ? siteConfig.drawerLinks.find(function (l) { return l.id === scEdit.drawerLinkId; }) : null;
+                var epl = scEdit.publicLinkId ? siteConfig.publicLinks.find(function (l) { return l.id === scEdit.publicLinkId; }) : null;
+
+                body.innerHTML =
+                    '<form id="scSiteForm" class="space-y-3">' +
+                        (isSuper ? '<label class="flex items-center justify-between gap-2 p-3 rounded-xl bg-purple-50 border border-purple-200 text-xs font-bold text-purple-900 cursor-pointer"><span>অন্যান্য অ্যাডমিনকেও সাইট কন্ট্রোল ব্যবহারের অনুমতি দিন</span><input type="checkbox" id="scAllowSub" ' + (st.allowSubAdmins ? 'checked' : '') + ' class="w-4 h-4 accent-purple-700"></label>' : '') +
+                        '<div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">' +
+                            '<div class="flex items-center justify-between"><h4 class="text-sm font-bold text-slate-800">ঘোষণা / নোটিশ ব্যানার</h4><label class="flex items-center gap-1.5 text-xs font-bold cursor-pointer"><input type="checkbox" id="scNoticeOn" ' + (st.noticeEnabled ? 'checked' : '') + ' class="w-4 h-4 accent-amber-600">চালু</label></div>' +
+                            '<textarea id="scNoticeText" rows="2" placeholder="যেমন: আজ অফিস বন্ধ থাকবে..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">' + escapeHtml(st.noticeText || '') + '</textarea>' +
+                            '<select id="scNoticeTone" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs">' +
+                                [['amber', 'হলুদ (সতর্কতা)'], ['emerald', 'সবুজ (তথ্য)'], ['sky', 'নীল (সাধারণ)'], ['rose', 'লাল (জরুরি)']].map(function (o) {
+                                    return '<option value="' + o[0] + '" ' + ((st.noticeTone || 'amber') === o[0] ? 'selected' : '') + '>' + o[1] + '</option>';
+                                }).join('') +
+                            '</select>' +
+                        '</div>' +
+                        '<div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">' +
+                            '<h4 class="text-sm font-bold text-slate-800">জনগণের ভিউ ও ফুটার টেক্সট</h4>' +
+                            '<input id="scPubHead" value="' + escapeHtml(st.publicHeading || '') + '" placeholder="সার্চ শিরোনাম (খালি রাখলে ডিফল্ট)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">' +
+                            '<textarea id="scPubSub" rows="2" placeholder="সার্চ বিবরণ (খালি রাখলে ডিফল্ট)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">' + escapeHtml(st.publicSubtitle || '') + '</textarea>' +
+                            '<input id="scPubPh" value="' + escapeHtml(st.publicPlaceholder || '') + '" placeholder="ইনপুট প্লেসহোল্ডার (খালি রাখলে ডিফল্ট)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">' +
+                            '<label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer"><input type="checkbox" id="scPubShow" ' + (st.showPublicShowcase ? 'checked' : '') + ' class="w-4 h-4 accent-bdgreen-700">জনগণের ভিউতে সেবার ক্যাটাগরি কার্ড দেখাবে</label>' +
+                            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">' +
+                                '<input id="scFb" value="' + escapeHtml(st.footerFacebook || '') + '" placeholder="Facebook URL (খালি রাখলে লুকাবে)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">' +
+                                '<input id="scWa" value="' + escapeHtml(st.footerWhatsApp || '') + '" placeholder="WhatsApp URL (https://wa.me/...)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">' +
+                                '<input id="scTg" value="' + escapeHtml(st.footerTelegram || '') + '" placeholder="Telegram URL (খালি রাখলে লুকাবে)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">' +
+                                '<input id="scCopy" value="' + escapeHtml(st.footerCopyright || '') + '" placeholder="কপিরাইট লেখা (খালি রাখলে ডিফল্ট)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">' +
+                            '</div>' +
+                        '</div>' +
+                        '<button type="submit" class="w-full py-2.5 rounded-xl bg-bdgreen-700 hover:bg-bdgreen-800 text-white font-bold text-xs sm:text-sm shadow-sm">সাইট ও টেক্সট সেটিংস সেভ করুন</button>' +
+                    '</form>' +
+
+                    '<div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">' +
+                        '<div class="flex items-center justify-between">' +
+                            '<h4 class="text-sm font-bold text-slate-800">' + (edl ? 'মেনু লিংক এডিট করুন' : 'হ্যামবার্গার মেনুতে কাস্টম লিংক') + '</h4>' +
+                            (edl ? '<button type="button" id="scDlCancel" class="text-xs font-bold text-rose-600 hover:underline">বাতিল</button>' : '') +
+                        '</div>' +
+                        '<form id="scDrawerLinkForm" class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
+                            '<input id="scDlLabel" required value="' + escapeHtml(edl ? edl.label : '') + '" placeholder="মেনু নাম (যেমন: BDRIS পোর্টাল)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">' +
+                            '<select id="scDlIcon" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs">' + buildScIconOptions(edl ? edl.icon : 'fa-globe') + '</select>' +
+                            '<input id="scDlUrl" required value="' + escapeHtml(edl ? edl.url : '') + '" placeholder="https://bdris.gov.bd" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">' +
+                            '<label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer"><input type="checkbox" id="scDlPub" ' + (!edl || edl.publicVisible ? 'checked' : '') + ' class="w-4 h-4 accent-sky-600">লগইন ছাড়াও দেখাবে</label>' +
+                            '<button type="submit" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">' + (edl ? 'আপডেট করুন' : 'মেনু লিংক যোগ করুন') + '</button>' +
+                        '</form>' +
+                        siteConfig.drawerLinks.map(function (l, i) {
+                            return '<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs">' +
+                                '<span class="font-bold text-slate-800 truncate"><i class="fa-solid ' + escapeHtml(l.icon || 'fa-link') + ' text-teal-600 mr-1.5"></i>' + escapeHtml(l.label) + '</span>' +
+                                '<div class="flex items-center gap-1 shrink-0">' +
+                                    '<button type="button" data-dl-mv="-1" data-idx="' + i + '" class="w-6 h-6 rounded bg-slate-100 text-[10px]"><i class="fa-solid fa-arrow-up"></i></button>' +
+                                    '<button type="button" data-dl-mv="1" data-idx="' + i + '" class="w-6 h-6 rounded bg-slate-100 text-[10px]"><i class="fa-solid fa-arrow-down"></i></button>' +
+                                    '<button type="button" data-dl-edit="' + escapeHtml(l.id) + '" class="w-6 h-6 rounded bg-sky-50 text-sky-700 text-[10px]"><i class="fa-solid fa-pen"></i></button>' +
+                                    '<button type="button" data-dl-del="' + i + '" class="w-6 h-6 rounded bg-rose-50 text-rose-600 text-[10px]"><i class="fa-solid fa-trash"></i></button>' +
+                                '</div></div>';
+                        }).join('') +
+                    '</div>' +
+
+                    '<div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">' +
+                        '<div class="flex items-center justify-between">' +
+                            '<h4 class="text-sm font-bold text-slate-800">' + (epl ? 'পাবলিক লিংক এডিট করুন' : 'জনগণের ভিউতে গুরুত্বপূর্ণ লিংক') + '</h4>' +
+                            (epl ? '<button type="button" id="scPlCancel" class="text-xs font-bold text-rose-600 hover:underline">বাতিল</button>' : '') +
+                        '</div>' +
+                        '<form id="scPubLinkForm" class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
+                            '<input id="scPlLabel" required value="' + escapeHtml(epl ? epl.label : '') + '" placeholder="লিংকের নাম (যেমন: NID সেবা)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">' +
+                            '<select id="scPlIcon" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs">' + buildScIconOptions(epl ? epl.icon : 'fa-landmark') + '</select>' +
+                            '<input id="scPlUrl" required value="' + escapeHtml(epl ? epl.url : '') + '" placeholder="https://services.nidw.gov.bd" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs">' +
+                            '<button type="submit" class="sm:col-span-2 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold">' + (epl ? 'পাবলিক লিংক আপডেট করুন' : 'পাবলিক লিংক যোগ করুন') + '</button>' +
+                        '</form>' +
+                        siteConfig.publicLinks.map(function (l, i) {
+                            return '<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs">' +
+                                '<span class="font-bold text-slate-800 truncate"><i class="fa-solid ' + escapeHtml(l.icon || 'fa-link') + ' text-sky-600 mr-1.5"></i>' + escapeHtml(l.label) + '</span>' +
+                                '<div class="flex items-center gap-1 shrink-0">' +
+                                    '<button type="button" data-pl-mv="-1" data-idx="' + i + '" class="w-6 h-6 rounded bg-slate-100 text-[10px]"><i class="fa-solid fa-arrow-up"></i></button>' +
+                                    '<button type="button" data-pl-mv="1" data-idx="' + i + '" class="w-6 h-6 rounded bg-slate-100 text-[10px]"><i class="fa-solid fa-arrow-down"></i></button>' +
+                                    '<button type="button" data-pl-edit="' + escapeHtml(l.id) + '" class="w-6 h-6 rounded bg-sky-50 text-sky-700 text-[10px]"><i class="fa-solid fa-pen"></i></button>' +
+                                    '<button type="button" data-pl-del="' + i + '" class="w-6 h-6 rounded bg-rose-50 text-rose-600 text-[10px]"><i class="fa-solid fa-trash"></i></button>' +
+                                '</div></div>';
+                        }).join('') +
+                    '</div>' +
+
+                    '<div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-2">' +
+                        '<h4 class="text-sm font-bold text-emerald-900">সাইট কন্ট্রোল ব্যাকআপ ও রিসেট</h4>' +
+                        '<div class="grid grid-cols-3 gap-2">' +
+                            '<button type="button" id="scExportBtn" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">ডাউনলোড</button>' +
+                            '<label class="cursor-pointer py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-xs font-bold text-center">রিস্টোর<input type="file" accept=".json" id="scImportInp" class="hidden"></label>' +
+                            '<button type="button" id="scResetBtn" class="py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">রিসেট</button>' +
+                        '</div>' +
+                    '</div>';
+
+                if (byId('scDlCancel')) byId('scDlCancel').onclick = function () { scEdit.drawerLinkId = null; renderScSiteTab(body); };
+                if (byId('scPlCancel')) byId('scPlCancel').onclick = function () { scEdit.publicLinkId = null; renderScSiteTab(body); };
+
+                byId('scSiteForm').onsubmit = function (e) {
+                    e.preventDefault();
+                    var fb = byId('scFb').value.trim();
+                    var wa = byId('scWa').value.trim();
+                    var tg = byId('scTg').value.trim();
+                    if ((fb && !safeUrl(fb)) || (wa && !safeUrl(wa)) || (tg && !safeUrl(tg))) {
+                        showToast('সোশ্যাল লিংকে সঠিক https:// URL দিন অথবা খালি রাখুন', 'error');
+                        return;
+                    }
+                    if (isSuper && byId('scAllowSub')) siteConfig.settings.allowSubAdmins = byId('scAllowSub').checked;
+                    siteConfig.settings.noticeEnabled = byId('scNoticeOn').checked;
+                    siteConfig.settings.noticeText = byId('scNoticeText').value.trim();
+                    siteConfig.settings.noticeTone = byId('scNoticeTone').value;
+                    siteConfig.settings.publicHeading = byId('scPubHead').value.trim();
+                    siteConfig.settings.publicSubtitle = byId('scPubSub').value.trim();
+                    siteConfig.settings.publicPlaceholder = byId('scPubPh').value.trim();
+                    siteConfig.settings.showPublicShowcase = byId('scPubShow').checked;
+                    siteConfig.settings.footerFacebook = fb;
+                    siteConfig.settings.footerWhatsApp = wa;
+                    siteConfig.settings.footerTelegram = tg;
+                    siteConfig.settings.footerCopyright = byId('scCopy').value.trim();
+                    persistSiteConfig('সাইট সেটিংস সংরক্ষিত হয়েছে');
+                };
+
+                byId('scDrawerLinkForm').onsubmit = function (e) {
+                    e.preventDefault();
+                    var rawUrl = byId('scDlUrl').value.trim();
+                    if (!safeUrl(rawUrl)) { showToast('সঠিক https:// লিংক দিন', 'error'); return; }
+                    var data = {
+                        id: edl ? edl.id : makeScId('dl'),
+                        label: byId('scDlLabel').value.trim(),
+                        icon: byId('scDlIcon').value,
+                        url: rawUrl,
+                        publicVisible: byId('scDlPub').checked
+                    };
+                    if (edl) {
+                        var idx = siteConfig.drawerLinks.findIndex(function (x) { return x.id === edl.id; });
+                        if (idx >= 0) siteConfig.drawerLinks[idx] = data;
+                    } else {
+                        siteConfig.drawerLinks.push(data);
+                    }
+                    scEdit.drawerLinkId = null;
+                    persistSiteConfig(edl ? 'মেনু লিংক আপডেট হয়েছে' : 'মেনু লিংক যোগ হয়েছে');
+                };
+                body.querySelectorAll('[data-dl-mv]').forEach(function (b) {
+                    b.onclick = function () {
+                        if (moveArrayItem(siteConfig.drawerLinks, Number(b.dataset.idx), Number(b.dataset.dlMv))) persistSiteConfig('ক্রম আপডেট হয়েছে');
+                    };
+                });
+                body.querySelectorAll('[data-dl-edit]').forEach(function (b) {
+                    b.onclick = function () { scEdit.drawerLinkId = b.dataset.dlEdit; renderScSiteTab(body); };
+                });
+                body.querySelectorAll('[data-dl-del]').forEach(function (b) {
+                    b.onclick = function () { siteConfig.drawerLinks.splice(Number(b.dataset.dlDel), 1); persistSiteConfig('মেনু লিংক মুছে ফেলা হয়েছে'); };
+                });
+
+                byId('scPubLinkForm').onsubmit = function (e) {
+                    e.preventDefault();
+                    var rawUrl = byId('scPlUrl').value.trim();
+                    if (!safeUrl(rawUrl)) { showToast('সঠিক https:// লিংক দিন', 'error'); return; }
+                    var data = {
+                        id: epl ? epl.id : makeScId('pl'),
+                        label: byId('scPlLabel').value.trim(),
+                        icon: byId('scPlIcon').value,
+                        url: rawUrl
+                    };
+                    if (epl) {
+                        var idx = siteConfig.publicLinks.findIndex(function (x) { return x.id === epl.id; });
+                        if (idx >= 0) siteConfig.publicLinks[idx] = data;
+                    } else {
+                        siteConfig.publicLinks.push(data);
+                    }
+                    scEdit.publicLinkId = null;
+                    persistSiteConfig(epl ? 'পাবলিক লিংক আপডেট হয়েছে' : 'পাবলিক লিংক যোগ হয়েছে');
+                };
+                body.querySelectorAll('[data-pl-mv]').forEach(function (b) {
+                    b.onclick = function () {
+                        if (moveArrayItem(siteConfig.publicLinks, Number(b.dataset.idx), Number(b.dataset.plMv))) persistSiteConfig('ক্রম আপডেট হয়েছে');
+                    };
+                });
+                body.querySelectorAll('[data-pl-edit]').forEach(function (b) {
+                    b.onclick = function () { scEdit.publicLinkId = b.dataset.plEdit; renderScSiteTab(body); };
+                });
+                body.querySelectorAll('[data-pl-del]').forEach(function (b) {
+                    b.onclick = function () { siteConfig.publicLinks.splice(Number(b.dataset.plDel), 1); persistSiteConfig('পাবলিক লিংক মুছে ফেলা হয়েছে'); };
+                });
+
+                byId('scExportBtn').onclick = function () {
+                    var blob = new Blob([JSON.stringify(siteConfig, null, 2)], { type: 'application/json' });
+                    var url = URL.createObjectURL(blob);
+                    var a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'kashimari_site_control_backup_' + todayIso() + '.json';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    showToast('সাইট কন্ট্রোল ব্যাকআপ ডাউনলোড হয়েছে', 'success');
+                };
+                byId('scImportInp').onchange = function (e) {
+                    var file = e.target.files && e.target.files[0];
+                    if (!file) return;
+                    var r = new FileReader();
+                    r.onload = function (ev) {
+                        try {
+                            siteConfig = normalizeSiteConfig(JSON.parse(ev.target.result));
+                            persistSiteConfig('সাইট কনফিগ রিস্টোর হয়েছে');
+                        } catch (err) {
+                            showToast('সঠিক JSON ফাইল দিন', 'error');
+                        }
+                    };
+                    r.readAsText(file);
+                    e.target.value = '';
+                };
+                byId('scResetBtn').onclick = function () {
+                    openConfirmModal('সাইট কন্ট্রোল সেটিংস ডিফল্ট অবস্থায় ফিরিয়ে আনবেন? (কোনো আবেদন মুছবে না)', function () {
+                        siteConfig = deepClone(DEFAULT_SITE_CONFIG);
+                        activeFolderId = 'all';
+                        activeCategory = 'all';
+                        persistSiteConfig('ডিফল্ট সেটিংস ফিরিয়ে আনা হয়েছে');
+                    });
+                };
+            }
 
             // ==================== INITIALIZATION ====================
             loadLocalCache();
